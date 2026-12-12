@@ -107,7 +107,6 @@ vi.mock('~/composables/useSliceAudio', async (importOriginal) => {
 })
 
 import ReaderAudioPlayer from '~/components/reader/ReaderAudioPlayer.vue'
-import AppSelect from '~/components/common/AppSelect.vue'
 import { useSliceAudio } from '~/composables/useSliceAudio'
 
 const audio = useSliceAudio()
@@ -129,8 +128,23 @@ function chunk(overrides: Partial<ChunkSummary> = {}): ChunkSummary {
   }
 }
 
-function mountPlayer(props: { chunk: ChunkSummary | null; bookLanguage?: string | null; disableAutoAdvance?: boolean } = { chunk: chunk() }) {
-  return mount(ReaderAudioPlayer, { props, global: { stubs: { AppSelect: true } } })
+function mountPlayer(
+  props: { chunk: ChunkSummary | null; bookLanguage?: string | null; disableAutoAdvance?: boolean } = { chunk: chunk() },
+  options: { attachToBody?: boolean; stubTeleport?: boolean } = {},
+) {
+  return mount(ReaderAudioPlayer, {
+    props,
+    ...(options.attachToBody ? { attachTo: document.body } : {}),
+    global: {
+      stubs: options.stubTeleport === false ? undefined : { Teleport: true },
+    },
+  })
+}
+
+async function openPopover(wrapper: ReturnType<typeof mountPlayer>) {
+  const trigger = wrapper.get('button[aria-haspopup="dialog"]')
+  await trigger.trigger('click')
+  return trigger
 }
 
 async function completeSlice() {
@@ -168,6 +182,10 @@ beforeEach(() => {
   audio.restoredProgress.value = false
   audio.selectedVoice.value = ''
   audio.selectedSystemVoice.value = ''
+  audio.systemVoices.value = [
+    { id: 'vi-system', name: 'Vietnamese browser voice', lang: 'vi-VN', localService: true, default: true },
+    { id: 'en-system', name: 'English browser voice', lang: 'en-US', localService: true, default: false },
+  ]
   useToast().clear()
   originalUseI18n = Reflect.get(globalThis, 'useI18n')
   Reflect.set(globalThis, 'useI18n', () => ({ t: translate, locale: { value: 'en' } }))
@@ -184,8 +202,19 @@ describe('ReaderAudioPlayer', () => {
     expect(wrapper.find('button').exists()).toBe(false)
   })
 
-  it('exposes Auto preference independently of the effective fallback engine', () => {
+  it('keeps idle player strictly single-row without idle status banners or open popovers', () => {
     const wrapper = mountPlayer()
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.find('input[type="range"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Ready to read via browser voice')
+    expect(wrapper.find(`button[aria-label="${reader.audio_auto_advance}"]`).exists()).toBe(true)
+    expect(wrapper.find(`button[aria-label="${reader.audio_sleep_timer}"]`).exists()).toBe(true)
+  })
+
+  it('exposes Auto preference independently of the effective fallback engine inside popover', async () => {
+    const wrapper = mountPlayer()
+    await openPopover(wrapper)
     expect(wrapper.get('button[aria-label="Auto"]').attributes('aria-pressed')).toBe('true')
     expect(wrapper.get('button[aria-label="Cloud"]').attributes('aria-pressed')).toBe('false')
     expect(wrapper.get('[role="status"]').text()).toContain(reader.audio_engine_cloud)
@@ -193,15 +222,19 @@ describe('ReaderAudioPlayer', () => {
 
   it('keeps Auto selected when the effective engine changes to Local', async () => {
     const wrapper = mountPlayer()
+    await openPopover(wrapper)
     audio.engineMode.value = 'device'
     await nextTick()
     expect(wrapper.get('button[aria-label="Auto"]').attributes('aria-pressed')).toBe('true')
     expect(wrapper.get('[role="status"]').text()).toContain(reader.audio_engine_device)
   })
 
-  it('keeps a paused selection paused and exposes its explicit preference', async () => {
+  it('keeps a paused selection paused, leaves popover open on engine switch, and exposes its explicit preference', async () => {
     const wrapper = mountPlayer()
+    const trigger = await openPopover(wrapper)
     await wrapper.get(`button[aria-label="${reader.audio_engine_device}"]`).trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
     expect(audio.playing.value).toBe(false)
     expect(wrapper.get(`button[aria-label="${reader.audio_engine_device}"]`).attributes('aria-pressed')).toBe('true')
     expect(wrapper.emitted('auto-advance')).toBeUndefined()
@@ -217,42 +250,118 @@ describe('ReaderAudioPlayer', () => {
     expect(wrapper.emitted('auto-advance')).toBeUndefined()
   })
 
-  it('offers only compatible Cloud voices for English and Vietnamese slices', async () => {
+  it('offers only compatible Cloud voices for English and Vietnamese slices without a search filter', async () => {
     const wrapper = mountPlayer()
-    expect(wrapper.getComponent(AppSelect).props('options').map((option: { value: string }) => option.value)).toEqual(['vi-VN-Neural2-A', 'vi-VN-Neural2-D'])
+    await openPopover(wrapper)
+    expect(wrapper.find(`input[placeholder="${reader.audio_voice_search_placeholder}"]`).exists()).toBe(false)
+    expect(wrapper.findAll('[role="option"]').map(opt => opt.text())).toSatisfy((texts: string[]) =>
+      texts.some(t => t.includes('vi-VN-Neural2-A')) && texts.some(t => t.includes('vi-VN-Neural2-D')),
+    )
     await wrapper.setProps({ chunk: chunk({ language: 'en' }) })
-    expect(wrapper.getComponent(AppSelect).props('options').map((option: { value: string }) => option.value)).toEqual(['en-US-Neural2-F', 'en-US-Neural2-D'])
+    expect(wrapper.findAll('[role="option"]').map(opt => opt.text())).toSatisfy((texts: string[]) =>
+      texts.some(t => t.includes('en-US-Neural2-F')) && texts.some(t => t.includes('en-US-Neural2-D')),
+    )
   })
 
   it('uses known book language for compatible voices when slice language is unknown', async () => {
     const wrapper = mountPlayer({ chunk: chunk({ language: undefined }), bookLanguage: 'vi' })
-    expect(wrapper.getComponent(AppSelect).props('options').map((option: { value: string }) => option.value)).toEqual(['vi-VN-Neural2-A', 'vi-VN-Neural2-D'])
+    await openPopover(wrapper)
+    expect(wrapper.findAll('[role="option"]').map(opt => opt.text()).some(t => t.includes('vi-VN-Neural2-A'))).toBe(true)
     await wrapper.setProps({ bookLanguage: 'en' })
-    expect(wrapper.getComponent(AppSelect).props('options').map((option: { value: string }) => option.value)).toEqual(['en-US-Neural2-F', 'en-US-Neural2-D'])
+    expect(wrapper.findAll('[role="option"]').map(opt => opt.text()).some(t => t.includes('en-US-Neural2-F'))).toBe(true)
   })
 
-  it('does not autoplay after changing a paused voice', async () => {
+  it('does not autoplay after changing a paused voice and closes popover on voice pick', async () => {
     const wrapper = mountPlayer()
     await wrapper.get(`button[aria-label="${reader.audio_play}"]`).trigger('click')
     await wrapper.get(`button[aria-label="${reader.audio_pause_desc}"]`).trigger('click')
-    wrapper.getComponent(AppSelect).vm.$emit('update:modelValue', 'vi-VN-Neural2-D')
-    await nextTick()
+    const trigger = await openPopover(wrapper)
+    const option = wrapper.findAll('[role="option"]').find(btn => btn.text().includes('vi-VN-Neural2-D'))
+    await option!.trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
     expect(audio.playing.value).toBe(false)
     expect(wrapper.find(`button[aria-label="${reader.audio_play}"]`).exists()).toBe(true)
     expect(wrapper.emitted('auto-advance')).toBeUndefined()
   })
 
   it.each(['cloud', 'system'] as const)('allows remote Play after a paused %s voice selection without autoplay', async (engine) => {
+    audio.systemVoices.value = [
+      { id: 'vi-system', name: 'Vietnamese browser voice', lang: 'vi-VN', localService: true, default: true },
+      { id: 'vi-system-other', name: 'Vietnamese alternate voice', lang: 'vi-VN', localService: true, default: false },
+    ]
     audio.engineMode.value = engine
     const wrapper = mountPlayer()
     await wrapper.get(`button[aria-label="${reader.audio_play}"]`).trigger('click')
     await wrapper.get(`button[aria-label="${reader.audio_pause_desc}"]`).trigger('click')
-    wrapper.getComponent(AppSelect).vm.$emit('update:modelValue', engine === 'system' ? 'vi-system-other' : 'vi-VN-Neural2-D')
-    await nextTick()
+    await openPopover(wrapper)
+    const targetText = engine === 'system' ? 'Vietnamese alternate voice' : 'vi-VN-Neural2-D'
+    const option = wrapper.findAll('[role="option"]').find(btn => btn.text().includes(targetText))
+    await option!.trigger('click')
     expect(audio.playing.value).toBe(false)
     await wrapper.vm.play()
     expect(audio.playing.value).toBe(true)
     expect(wrapper.emitted('auto-advance')).toBeUndefined()
+  })
+
+  it('renders sticky search filter when more than 6 voices match and filters results live', async () => {
+    audio.engineMode.value = 'system'
+    audio.enginePreference.value = 'system'
+    audio.systemVoices.value = Array.from({ length: 24 }, (_, idx) => ({
+      id: `en-voice-${idx + 1}`,
+      name: idx === 17 ? 'Alice Neural English' : `System Voice ${idx + 1}`,
+      lang: 'en-US',
+      localService: idx % 2 === 0,
+      default: idx === 0,
+    }))
+    const wrapper = mountPlayer({ chunk: chunk({ language: 'en' }) })
+    await openPopover(wrapper)
+    const searchInput = wrapper.get(`input[placeholder="${reader.audio_voice_search_placeholder}"]`)
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(24)
+
+    await searchInput.setValue('Alice')
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(1)
+    expect(wrapper.get('[role="option"]').text()).toContain('Alice Neural English')
+
+    await searchInput.setValue('zzzz-no-match')
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(0)
+    expect(wrapper.text()).toContain('zzzz-no-match')
+  })
+
+  it('omits voice picker list and displays compute device badge when Device engine is active', async () => {
+    audio.engineMode.value = 'device'
+    audio.enginePreference.value = 'device'
+    audio.device.value = 'webgpu'
+    const wrapper = mountPlayer()
+    await openPopover(wrapper)
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(0)
+    expect(wrapper.get('[role="dialog"]').text()).toContain(reader.audio_device_gpu)
+    expect(wrapper.get('[role="dialog"]').text()).toContain(reader.audio_device_voice_info)
+    audio.device.value = 'wasm'
+    await nextTick()
+    expect(wrapper.get('[role="dialog"]').text()).toContain(reader.audio_device_cpu)
+  })
+
+  it('teleports popover to document.body and dismisses on Escape and outside click', async () => {
+    const wrapper = mountPlayer(undefined, { attachToBody: true, stubTeleport: false })
+    await openPopover(wrapper)
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+
+    await openPopover(wrapper)
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    const outsideEl = document.createElement('button')
+    document.body.appendChild(outsideEl)
+    outsideEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    outsideEl.click()
+    await nextTick()
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    outsideEl.remove()
+    wrapper.unmount()
   })
 
   it('preserves paused System position when switching the preference to Auto', async () => {
@@ -262,6 +371,7 @@ describe('ReaderAudioPlayer', () => {
     await wrapper.get(`button[aria-label="${reader.audio_play}"]`).trigger('click')
     await wrapper.get(`button[aria-label="${reader.audio_pause_desc}"]`).trigger('click')
     audio.currentTime.value = 25
+    await openPopover(wrapper)
     await wrapper.get('button[aria-label="Auto"]').trigger('click')
     await wrapper.get(`button[aria-label="${reader.audio_play}"]`).trigger('click')
     expect(audio.currentTime.value).toBe(25)
@@ -302,9 +412,23 @@ describe('ReaderAudioPlayer', () => {
     expect(wrapper.text()).toContain('1/2')
   })
 
-  it('disables Cloud at the quota guard without disabling Auto or System', () => {
+  it('renders seekable scrubber and formatted timestamps once audio duration is known', async () => {
+    const wrapper = mountPlayer()
+    await wrapper.get(`button[aria-label="${reader.audio_play}"]`).trigger('click')
+    audio.duration.value = 95
+    audio.currentTime.value = 12
+    await nextTick()
+    const sliders = wrapper.findAll('input[type="range"]')
+    expect(sliders.length).toBeGreaterThan(0)
+    expect(wrapper.text()).toContain('0:12 / 1:35')
+    await sliders[0]!.setValue('45')
+    expect(audio.seek).toHaveBeenCalledWith(45)
+  })
+
+  it('disables Cloud at the quota guard without disabling Auto or System', async () => {
     audio.isNearQuota.value = true
     const wrapper = mountPlayer()
+    await openPopover(wrapper)
     expect(wrapper.get('button[aria-label="Cloud"]').attributes('disabled')).toBeDefined()
     expect(wrapper.get('button[aria-label="Auto"]').attributes('disabled')).toBeUndefined()
     expect(wrapper.get('button[aria-label="System"]').attributes('disabled')).toBeUndefined()
@@ -336,13 +460,39 @@ describe('ReaderAudioPlayer', () => {
   it('distinguishes restored progress from unavailable cross-reload persistence', async () => {
     const wrapper = mountPlayer()
     audio.restoredProgress.value = true
-    await nextTick()
+    await openPopover(wrapper)
     expect(wrapper.get('[role="status"]').text()).toContain(reader.audio_resumed)
     audio.persistenceAvailable.value = false
     events.persistence?.()
     await nextTick()
     expect(wrapper.get('[role="status"]').text()).toContain(reader.audio_session_only)
     expect(useToast().toasts.value.at(-1)?.message).toContain('cannot be saved')
+  })
+
+  it('renders Vietnamese localization cleanly across trigger and searchable multi-voice popover', async () => {
+    reader = vietnamese.reader
+    audio.engineMode.value = 'system'
+    audio.enginePreference.value = 'system'
+    audio.systemVoices.value = Array.from({ length: 8 }, (_, idx) => ({
+      id: `vi-voice-${idx + 1}`,
+      name: `Giọng Việt ${idx + 1}`,
+      lang: 'vi-VN',
+      localService: true,
+      default: idx === 0,
+    }))
+    const wrapper = mountPlayer({ chunk: chunk({ language: 'vi' }) })
+    expect(wrapper.text()).toContain(vietnamese.reader.audio_listen)
+    await openPopover(wrapper)
+    const search = wrapper.get(`input[placeholder="${vietnamese.reader.audio_voice_search_placeholder}"]`)
+    await search.setValue('non-existent-vi')
+    expect(wrapper.text()).toContain('Không tìm thấy giọng phù hợp với "non-existent-vi"')
+  })
+
+  it('keeps EN and VI audio localization keys in sync without dead idle banner keys', () => {
+    const enAudioKeys = Object.keys(english.reader).filter(k => k.startsWith('audio_')).sort()
+    const viAudioKeys = Object.keys(vietnamese.reader).filter(k => k.startsWith('audio_')).sort()
+    expect(enAudioKeys).toEqual(viAudioKeys)
+    expect(enAudioKeys).not.toContain('audio_system_ready_label')
   })
 
   it('allows Auto Next to be toggled without advancing the slice', async () => {

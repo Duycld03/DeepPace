@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { onClickOutside } from '@vueuse/core'
+import { onClickOutside, useEventListener } from '@vueuse/core'
 import {
   Check,
+  ChevronDown,
   Cloud,
-  Cpu,
   FastForward,
   Laptop,
   Loader2,
@@ -13,7 +13,7 @@ import {
   Route,
   Volume2,
 } from 'lucide-vue-next'
-import AppSelect from '~/components/common/AppSelect.vue'
+import ReaderAudioPopover, { type AudioVoiceOption } from '~/components/reader/ReaderAudioPopover.vue'
 import type { ChunkSummary } from '~/stores/useLibraryStore'
 import { useAuthStore } from '~/stores/useAuthStore'
 import { browserStorage, readStored, type AudioEnginePreference } from '~/utils/clientStorage'
@@ -96,11 +96,35 @@ function createNavigation(isCurrent: () => boolean, reason: 'auto-advance' | 'so
 }
 const isSleepTimerOpen = ref(false)
 const sleepTimerMenuRef = ref<HTMLElement | null>(null)
+const isPopoverOpen = ref(false)
+const popoverTriggerRef = ref<HTMLElement | null>(null)
 let sleepTimerInterval: ReturnType<typeof setInterval> | null = null
 
 onClickOutside(sleepTimerMenuRef, () => {
   isSleepTimerOpen.value = false
 })
+
+useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', (event: KeyboardEvent) => {
+  if (!isSleepTimerOpen.value || event.key !== 'Escape') return
+  event.preventDefault()
+  event.stopPropagation()
+  event.stopImmediatePropagation()
+  isSleepTimerOpen.value = false
+}, { capture: true })
+
+function togglePopover(): void {
+  if (!isPopoverOpen.value) {
+    isSleepTimerOpen.value = false
+  }
+  isPopoverOpen.value = !isPopoverOpen.value
+}
+
+function toggleSleepTimerMenu(): void {
+  if (!isSleepTimerOpen.value) {
+    isPopoverOpen.value = false
+  }
+  isSleepTimerOpen.value = !isSleepTimerOpen.value
+}
 
 const {
   status,
@@ -251,12 +275,6 @@ const sleepTimerLabel = computed(() => {
 })
 
 const SPEED_STEPS = [0.75, 1, 1.25, 1.5, 2] as const
-const ENGINE_OPTIONS = [
-  { value: 'auto', icon: Route },
-  { value: 'system', icon: Volume2 },
-  { value: 'cloud', icon: Cloud },
-  { value: 'device', icon: Laptop },
-] as const
 
 const available = computed(() => !!props.chunk?.isAiFormatted)
 const narrationLanguage = computed(() => props.chunk?.language || props.bookLanguage || 'en')
@@ -524,88 +542,151 @@ const deviceLabel = computed(() => {
   return ''
 })
 
-const deviceHint = computed(() => {
-  if (device.value === 'webgpu') return t('reader.audio_device_gpu_hint')
-  if (device.value === 'wasm') return t('reader.audio_device_cpu_hint')
+const activeVoiceOptions = computed<AudioVoiceOption[]>(() => {
+  if (engineMode.value === 'system') return availableSystemVoiceOptions.value
+  if (engineMode.value === 'cloud') return availableVoiceOptions.value
+  return []
+})
+
+const activeSelectedVoiceId = computed(() => {
+  if (engineMode.value === 'system') return currentSystemVoice.value
+  if (engineMode.value === 'cloud') return currentVoice.value
   return ''
 })
 
-const effectiveEngineLabel = computed(() => t('reader.audio_effective_engine', {
-  engine: t(`reader.audio_engine_${engineMode.value}`),
-}))
+function handleSelectVoiceFromPopover(voiceId: string): void {
+  if (engineMode.value === 'system') {
+    currentSystemVoice.value = voiceId
+  } else if (engineMode.value === 'cloud') {
+    currentVoice.value = voiceId
+  }
+}
+
+const engineTriggerIcon = computed(() => {
+  if (enginePreference.value === 'auto') return Route
+  if (engineMode.value === 'cloud') return Cloud
+  if (engineMode.value === 'device') return Laptop
+  return Volume2
+})
+
+const engineTriggerTag = computed(() => t(`reader.audio_engine_${enginePreference.value}`))
+
+const triggerVoiceSummary = computed(() => {
+  if (engineMode.value === 'device') {
+    if (enginePreference.value === 'auto') {
+      return device.value
+        ? `${t('reader.audio_engine_device')} · ${deviceLabel.value}`
+        : t('reader.audio_engine_device')
+    }
+    return deviceLabel.value || t('reader.audio_device_local')
+  }
+  if (engineMode.value === 'cloud') {
+    const match = availableVoiceOptions.value.find(option => option.value === currentVoice.value)
+    return match?.label || currentVoiceName.value
+  }
+  return currentVoiceName.value
+})
+
+const triggerAriaLabel = computed(() => `${t('reader.audio_settings_trigger')}: ${engineTriggerTag.value} · ${triggerVoiceSummary.value}`)
+
+const hasLoadedDuration = computed(() => loadedId.value === props.chunk?.id && duration.value > 0)
+const isWebSpeechPlaying = computed(() => duration.value === 0 && playing.value)
+const hasAlwaysVisibleSubBar = computed(() => (
+  status.value === 'error'
+  || isLoading.value
+  || isWebSpeechPlaying.value
+  || (hasLoadedDuration.value && isStreamingIncomplete.value)
+))
+const showSubBar = computed(() => hasAlwaysVisibleSubBar.value || hasLoadedDuration.value)
 </script>
 
 <template>
   <div
     v-if="available"
-    class="audio-player relative flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-canvas-subtle/70 p-2.5 sm:p-3"
+    class="audio-player relative flex flex-col gap-2 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-canvas-subtle/70 px-2 py-1.5 sm:px-2.5"
   >
-    <!-- Row 1: Primary playback controls, engine mode, right utilities -->
+    <!-- Primary Single-Row Compact Strip (44-46px idle height) -->
     <div class="flex items-center justify-between gap-1.5 sm:gap-2 w-full min-w-0">
-      <!-- Left cluster: Play/Pause button + Engine Mode switch -->
-      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
+      <!-- Left + Inline Scrubber Track -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
         <!-- Play / Pause -->
         <button
           type="button"
-          class="h-8 inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 transition-all active:scale-95 disabled:opacity-60"
+          class="h-8 inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold px-2.5 sm:px-3 transition-all active:scale-95 disabled:opacity-60"
           :aria-label="(playing || isPreparingPlayback) ? t('reader.audio_pause_desc') : t('reader.audio_play')"
           :title="(playing || isPreparingPlayback) ? t('reader.audio_pause_desc') : t('reader.audio_play')"
           @click="onToggle"
         >
-          <Loader2 v-if="isPreparingPlayback" class="w-4 h-4 animate-spin" :stroke-width="2" />
-          <Pause v-else-if="playing" class="w-4 h-4" :stroke-width="2" />
-          <Volume2 v-else class="w-4 h-4" :stroke-width="2" />
+          <Loader2 v-if="isPreparingPlayback" class="w-4 h-4 animate-spin shrink-0" :stroke-width="2" />
+          <Pause v-else-if="playing" class="w-4 h-4 shrink-0" :stroke-width="2" />
+          <Volume2 v-else class="w-4 h-4 shrink-0" :stroke-width="2" />
           <span class="audio-toolbar-label">{{ (playing || isPreparingPlayback) ? t('reader.audio_pause') : t('reader.audio_listen') }}</span>
         </button>
 
-        <!-- Persisted preference is independent of the engine currently speaking. -->
-        <div
-          class="h-8 inline-flex items-center rounded-xl p-0.5 bg-slate-200/60 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] shrink-0 whitespace-nowrap text-xs font-medium"
-          role="group"
-          :aria-label="t('reader.audio_engine_preference')"
+        <!-- Unified Engine & Voice Popover Trigger -->
+        <button
+          ref="popoverTriggerRef"
+          type="button"
+          class="h-8 inline-flex items-center gap-1.5 min-w-0 rounded-xl px-2.5 bg-white dark:bg-canvas-elevated border border-slate-200/90 dark:border-white/[0.1] hover:border-slate-300 dark:hover:border-white/20 text-xs sm:text-sm transition-colors"
+          :class="[
+            isPopoverOpen ? 'border-brand-500/50 dark:border-brand-400/50' : '',
+            hasLoadedDuration && !isLoading && status !== 'error'
+              ? 'max-w-[220px] sm:max-w-[210px]'
+              : 'max-w-[230px] sm:max-w-[340px]'
+          ]"
+          aria-haspopup="dialog"
+          :aria-expanded="isPopoverOpen"
+          :aria-label="triggerAriaLabel"
+          :title="triggerAriaLabel"
+          @click="togglePopover"
         >
-          <button
-            v-for="option in ENGINE_OPTIONS"
-            :key="option.value"
-            type="button"
-            class="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg transition-all shrink-0 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
-            :class="enginePreference === option.value
-              ? 'bg-white dark:bg-canvas-elevated text-brand-600 dark:text-brand-400 shadow-sm font-semibold'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
-            :aria-label="t(`reader.audio_engine_${option.value}`)"
-            :aria-pressed="enginePreference === option.value"
-            :disabled="option.value === 'cloud' && (isNearQuota || isQuotaExhausted)"
-            :title="option.value === 'cloud' && (isNearQuota || isQuotaExhausted)
-              ? t('reader.audio_quota_near_limit_tooltip')
-              : t(`reader.audio_engine_${option.value}_hint`)"
-            @click="onToggleEngine(option.value)"
-          >
-            <component :is="option.icon" class="w-3.5 h-3.5" :stroke-width="2" aria-hidden="true" />
-            <span class="audio-toolbar-label hidden sm:inline">{{ t(`reader.audio_engine_${option.value}`) }}</span>
-          </button>
-        </div>
+          <component :is="engineTriggerIcon" class="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400" :stroke-width="2" aria-hidden="true" />
+          <span class="shrink-0 whitespace-nowrap text-xs font-bold uppercase tracking-wide text-brand-600 dark:text-brand-400">
+            {{ engineTriggerTag }}
+          </span>
+          <span class="shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+          <span class="min-w-0 truncate text-sm font-medium text-slate-700 dark:text-slate-200">
+            {{ triggerVoiceSummary }}
+          </span>
+          <ChevronDown
+            class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform duration-150"
+            :class="{ 'rotate-180': isPopoverOpen }"
+            :stroke-width="2"
+            aria-hidden="true"
+          />
+        </button>
 
-        <!-- Active compute device (GPU/CPU) when in Device mode -->
-        <span
-          v-if="engineMode === 'device' && device"
-          class="shrink-0 whitespace-nowrap hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 text-xs font-medium px-2 py-1"
-          :title="deviceHint"
+        <!-- Desktop Inline Scrubber (hidden on <640px mobile and while loading/error) -->
+        <div
+          v-if="hasLoadedDuration && !isLoading && status !== 'error'"
+          class="hidden sm:flex items-center gap-2 flex-1 min-w-[110px]"
         >
-          <component :is="device === 'webgpu' ? Laptop : Cpu" class="w-3.5 h-3.5" :stroke-width="2" />
-          <span>{{ deviceLabel }}</span>
-        </span>
+          <input
+            type="range"
+            min="0"
+            :max="duration"
+            step="0.1"
+            :value="currentTime"
+            class="flex-1 min-w-[70px] h-1.5 bg-slate-200 dark:bg-white/[0.12] rounded-lg appearance-none cursor-pointer accent-brand-600"
+            :aria-label="t('reader.audio_play')"
+            @input="onSeek"
+          />
+          <span class="text-xs text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap tabular-nums">
+            {{ formatTime(currentTime) }} / {{ formatTime(duration) }}<span v-if="isStreamingIncomplete && estimatedTotalDuration > duration" class="hidden md:inline"> (~{{ formatTime(estimatedTotalDuration) }})</span>
+          </span>
+        </div>
       </div>
 
-      <!-- Right cluster: Auto-advance, Sleep timer, Speed -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <!-- Auto Next Toggle Button (rendered only when !disableAutoAdvance) -->
+      <!-- Right cluster: Icon-only Auto-advance, Icon-only Sleep timer, Speed -->
+      <div class="flex items-center gap-1 shrink-0">
+        <!-- Auto Next Icon Toggle Button (rendered only when !disableAutoAdvance) -->
         <button
           v-if="!disableAutoAdvance"
           type="button"
-          class="h-7 inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap"
+          class="h-7 w-7 inline-flex items-center justify-center rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap"
           :class="[
             autoAdvance
-              ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/30 font-medium'
+              ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/30'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 border border-slate-200/80 dark:border-white/[0.08]'
           ]"
           :title="t('reader.audio_auto_advance_hint')"
@@ -613,15 +694,14 @@ const effectiveEngineLabel = computed(() => t('reader.audio_effective_engine', {
           :aria-pressed="autoAdvance"
           @click="autoAdvance = !autoAdvance"
         >
-          <FastForward class="w-3.5 h-3.5" :stroke-width="2" />
-          <span class="audio-toolbar-label hidden md:inline">{{ t('reader.audio_auto_advance') }}</span>
+          <FastForward class="w-3.5 h-3.5" :stroke-width="2" aria-hidden="true" />
         </button>
 
-        <!-- Sleep Timer Menu Container -->
+        <!-- Sleep Timer Menu Container (badge shown only when active) -->
         <div ref="sleepTimerMenuRef" class="relative shrink-0 whitespace-nowrap">
           <button
             type="button"
-            class="h-7 inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap"
+            class="h-7 min-w-[28px] inline-flex items-center justify-center gap-1 px-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap"
             :class="[
               sleepTimer !== null
                 ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/30 font-medium'
@@ -630,11 +710,10 @@ const effectiveEngineLabel = computed(() => t('reader.audio_effective_engine', {
             :title="t('reader.audio_sleep_timer')"
             :aria-label="sleepTimerLabel ? `${t('reader.audio_sleep_timer')}: ${sleepTimerLabel}` : t('reader.audio_sleep_timer')"
             :aria-expanded="isSleepTimerOpen"
-            @click="isSleepTimerOpen = !isSleepTimerOpen"
+            @click="toggleSleepTimerMenu"
           >
-            <Moon class="w-3.5 h-3.5" :stroke-width="2" />
-            <span v-if="sleepTimerLabel" class="tabular-nums font-medium text-[11px]" :class="{ 'audio-toolbar-label': sleepTimer === 'end_of_slice' }">{{ sleepTimerLabel }}</span>
-            <span v-else class="audio-toolbar-label hidden md:inline">{{ t('reader.audio_sleep_timer') }}</span>
+            <Moon class="w-3.5 h-3.5 shrink-0" :stroke-width="2" aria-hidden="true" />
+            <span v-if="sleepTimerLabel" class="tabular-nums font-medium text-[11px] leading-none">{{ sleepTimerLabel }}</span>
           </button>
 
           <!-- Dropdown Menu -->
@@ -705,8 +784,9 @@ const effectiveEngineLabel = computed(() => t('reader.audio_effective_engine', {
         <!-- Speed -->
         <button
           type="button"
-          class="shrink-0 whitespace-nowrap rounded-lg border border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-200/60 dark:hover:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-xs font-semibold px-1.5 sm:px-2 py-1 transition-colors tabular-nums"
+          class="h-7 min-w-[34px] shrink-0 whitespace-nowrap rounded-lg border border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-200/60 dark:hover:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-xs font-semibold px-1.5 transition-colors tabular-nums"
           :title="t('reader.audio_speed')"
+          :aria-label="`${t('reader.audio_speed')}: ${speed}x`"
           @click="cycleSpeed"
         >
           {{ speed }}x
@@ -714,80 +794,45 @@ const effectiveEngineLabel = computed(() => t('reader.audio_effective_engine', {
       </div>
     </div>
 
-    <!-- Row 2: Voice Picker, Status/Scrubber/Banner -->
-    <div class="flex items-center gap-2 sm:gap-3 w-full min-w-0 pt-1.5 border-t border-slate-200/60 dark:border-white/[0.06]">
-      <!-- Voice Selection Dropdown -->
-      <div
-        v-if="engineMode === 'system'"
-        class="w-36 sm:w-44 shrink-0"
-      >
-        <AppSelect
-          v-model="currentSystemVoice"
-          :options="availableSystemVoiceOptions"
-          size="sm"
-          :placeholder="t('reader.audio_voice_select_placeholder')"
-          :aria-label="t('reader.audio_voice_select_placeholder')"
-        />
-      </div>
-      <div
-        v-else-if="engineMode === 'cloud'"
-        class="w-36 sm:w-44 shrink-0"
-      >
-        <AppSelect
-          v-model="currentVoice"
-          :options="availableVoiceOptions"
-          size="sm"
-          :placeholder="t('reader.audio_voice_select_placeholder')"
-          :aria-label="t('reader.audio_voice_select_placeholder')"
-        />
-      </div>
-      <div
-        v-else
-        class="w-36 sm:w-44 shrink-0 text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium truncate px-1"
-      >
-        {{ t('reader.audio_engine_device') }}
-      </div>
-
-      <!-- Right portion: Error / Loading / Scrubber / Web Speech Banner / Ready Status -->
-      <div class="flex flex-col gap-1 flex-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400" role="status" aria-live="polite">
-          <span class="whitespace-nowrap shrink-0">{{ effectiveEngineLabel }}</span>
-          <span v-if="restoredProgress" class="whitespace-nowrap shrink-0" :title="t('reader.audio_resumed_hint')">{{ t('reader.audio_resumed') }}</span>
-          <span v-if="!persistenceAvailable" class="whitespace-nowrap shrink-0" :title="t('reader.audio_persistence_unavailable')">{{ t('reader.audio_session_only') }}</span>
-        </div>
-        <div class="flex items-center gap-2 w-full min-w-0">
-        <!-- Error status & Cloud fallback button -->
-        <template v-if="status === 'error'">
-          <span
-            class="text-sm sm:text-base text-rose-500 dark:text-rose-400 flex-1 min-w-0"
-            :title="formattedErrorMessage"
-            role="alert"
-          >
-            {{ formattedErrorMessage }}
-          </span>
-          <button
-            v-if="canFallbackToCloud"
-            type="button"
-            class="h-7 inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-semibold px-2.5 transition-all active:scale-95"
-            @click="onFallbackToCloud"
-            :aria-label="t('reader.audio_fallback_to_cloud')"
-            :title="t('reader.audio_fallback_to_cloud')"
-          >
-            <Cloud class="w-3.5 h-3.5" :stroke-width="2" />
-            <span class="hidden lg:inline">{{ t('reader.audio_fallback_to_cloud') }}</span>
-          </button>
-        </template>
-
-        <!-- Loading status -->
+    <!-- Conditional Active & Status Sub-Bar (omitted when idle) -->
+    <div
+      v-if="showSubBar"
+      class="pt-1.5 border-t border-slate-200/60 dark:border-white/[0.06] flex items-center gap-2 w-full min-w-0"
+      :class="{ 'sm:hidden': !hasAlwaysVisibleSubBar }"
+    >
+      <!-- Error status & Cloud fallback CTA -->
+      <template v-if="status === 'error'">
         <span
-          v-else-if="isLoading"
-          class="text-sm sm:text-base text-slate-500 dark:text-slate-400 flex-1 min-w-0"
+          class="text-sm sm:text-base text-rose-600 dark:text-rose-400 flex-1 min-w-0 truncate"
+          :title="formattedErrorMessage"
+          role="alert"
         >
-          {{ statusLabel }}
+          {{ formattedErrorMessage }}
         </span>
+        <button
+          v-if="canFallbackToCloud"
+          type="button"
+          class="h-7 inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs font-semibold px-2.5 transition-all active:scale-95"
+          :aria-label="t('reader.audio_fallback_to_cloud')"
+          :title="t('reader.audio_fallback_to_cloud')"
+          @click="onFallbackToCloud"
+        >
+          <Cloud class="w-3.5 h-3.5 shrink-0" :stroke-width="2" aria-hidden="true" />
+          <span>{{ t('reader.audio_fallback_to_cloud') }}</span>
+        </button>
+      </template>
 
-        <!-- Seekable Scrubber Slider Track (duration > 0) -->
-        <template v-else-if="loadedId === chunk?.id && duration > 0">
+      <!-- Loading status (download 0-100% / synthesis K/N) -->
+      <span
+        v-else-if="isLoading"
+        class="text-sm sm:text-base text-slate-500 dark:text-slate-400 flex-1 min-w-0 truncate"
+      >
+        {{ statusLabel }}
+      </span>
+
+      <!-- Mobile Scrubber / Streaming Progress -->
+      <template v-else-if="hasLoadedDuration">
+        <div class="flex sm:hidden items-center gap-2 flex-1 min-w-0">
           <input
             type="range"
             min="0"
@@ -799,37 +844,44 @@ const effectiveEngineLabel = computed(() => t('reader.audio_effective_engine', {
             @input="onSeek"
           />
           <span class="text-xs text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap tabular-nums">
-            {{ formatTime(currentTime) }} / {{ formatTime(duration) }}<span v-if="isStreamingIncomplete && estimatedTotalDuration > duration" class="hidden sm:inline"> (~{{ formatTime(estimatedTotalDuration) }})</span>
+            {{ formatTime(currentTime) }} / {{ formatTime(duration) }}
           </span>
-          <span
-            v-if="isStreamingIncomplete"
-            class="text-xs text-brand-600 dark:text-brand-400 shrink-0 whitespace-nowrap font-medium hidden sm:inline"
-          >
-            ({{ t('reader.audio_synthesizing', { current: synthIndex, total: synthTotal }) }})
-          </span>
-        </template>
-
-        <!-- Active Web Speech banner (duration === 0 && playing) -->
-        <div
-          v-else-if="duration === 0 && playing"
-          class="flex items-center gap-1.5 text-sm sm:text-base text-brand-600 dark:text-brand-400 font-medium flex-1 min-w-0"
-        >
-          <Volume2 class="w-3.5 h-3.5 shrink-0 animate-pulse" :stroke-width="2" />
-          <span>{{ t('reader.audio_system_playing_label', { voice: currentVoiceName }) }}</span>
         </div>
-
-        <!-- Ready / Idle indicator when duration === 0 && !playing -->
-        <div
-          v-else-if="engineMode === 'system'"
-          class="text-sm sm:text-base text-slate-400 dark:text-slate-500 flex-1 min-w-0"
+        <span
+          v-if="isStreamingIncomplete"
+          class="text-xs text-brand-600 dark:text-brand-400 shrink-0 whitespace-nowrap font-medium"
         >
-          {{ t('reader.audio_system_ready_label') }}
-        </div>
+          {{ t('reader.audio_synthesizing', { current: synthIndex, total: synthTotal }) }}
+        </span>
+      </template>
 
-        <div v-else class="flex-1 min-w-0" />
-      </div>
+      <!-- Active Web Speech Playback Indicator (duration === 0 && playing) -->
+      <div
+        v-else-if="isWebSpeechPlaying"
+        class="flex items-center gap-1.5 text-sm sm:text-base text-brand-600 dark:text-brand-400 font-medium flex-1 min-w-0"
+      >
+        <Volume2 class="w-3.5 h-3.5 shrink-0 animate-pulse" :stroke-width="2" aria-hidden="true" />
+        <span class="min-w-0 truncate">{{ t('reader.audio_system_playing_label', { voice: currentVoiceName }) }}</span>
       </div>
     </div>
+
+    <!-- Floating Engine & Multi-Voice Selector Popover -->
+    <ReaderAudioPopover
+      :open="isPopoverOpen"
+      :anchor-el="popoverTriggerRef"
+      :engine-preference="enginePreference"
+      :engine-mode="engineMode"
+      :selected-voice-id="activeSelectedVoiceId"
+      :voice-options="activeVoiceOptions"
+      :is-near-quota="isNearQuota"
+      :is-quota-exhausted="isQuotaExhausted"
+      :device="device"
+      :persistence-available="persistenceAvailable"
+      :restored-progress="restoredProgress"
+      @close="isPopoverOpen = false"
+      @select-engine="onToggleEngine($event)"
+      @select-voice="handleSelectVoiceFromPopover"
+    />
   </div>
 </template>
 
