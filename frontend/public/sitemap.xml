@@ -2,21 +2,21 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://deeppace.duckdns.org/</loc>
-    <lastmod>2026-10-09</lastmod>
+    <loc>https://deeppace.mersly.com/</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://deeppace.duckdns.org/" />
-    <xhtml:link rel="alternate" hreflang="vi" href="https://deeppace.duckdns.org/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://deeppace.duckdns.org/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://deeppace.mersly.com/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://deeppace.mersly.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deeppace.mersly.com/" />
   </url>
   <url>
-    <loc>https://deeppace.duckdns.org/login</loc>
-    <lastmod>2026-10-09</lastmod>
+    <loc>https://deeppace.mersly.com/login</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://deeppace.duckdns.org/login" />
-    <xhtml:link rel="alternate" hreflang="vi" href="https://deeppace.duckdns.org/login" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://deeppace.duckdns.org/login" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://deeppace.mersly.com/login" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://deeppace.mersly.com/login" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://deeppace.mersly.com/login" />
   </url>
 </urlset>

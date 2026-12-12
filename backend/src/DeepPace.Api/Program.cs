@@ -170,9 +170,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+        var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
             ?? new[]
             {
+                "https://deeppace.mersly.com",
+                "https://deeppace.duckdns.org",
                 "https://techdaily.duckdns.org",
                 "http://localhost:3000",
                 "http://localhost:5173",
@@ -180,6 +182,11 @@ builder.Services.AddCors(options =>
                 "http://localhost:5000",
                 "http://127.0.0.1:5000"
             };
+
+        var allowedOrigins = configuredOrigins
+            .SelectMany(origin => origin.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
@@ -350,10 +357,13 @@ var app = builder.Build();
 
 // Configure Middleware Pipeline
 app.UseExceptionHandler();
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
-});
+};
+forwardedHeadersOptions.KnownIPNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
 
 app.UseCors("AllowFrontend");
 

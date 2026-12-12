@@ -41,8 +41,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB:-deeppace_db};Username=${POSTGRES_USER:-deeppace_user};Password=${POSTGRES_PASSWORD}"
       Authentication__Google__ClientId: "${GOOGLE_CLIENT_ID}"
-      Cors__AllowedOrigins__0: "${CORS_ALLOWED_ORIGINS:-https://deeppace.duckdns.org}"
-      Cors__AllowedOrigins__1: "https://techdaily.duckdns.org"
+      Cors__AllowedOrigins__0: "${CORS_ALLOWED_ORIGINS:-https://deeppace.mersly.com}"
+      Cors__AllowedOrigins__1: "https://deeppace.duckdns.org"
+      Cors__AllowedOrigins__2: "https://techdaily.duckdns.org"
     depends_on:
       db:
         condition: service_healthy

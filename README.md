@@ -1,6 +1,6 @@
 # 🚀 DeepPace — Active Recall & Deliberate Practice Platform
 
-[![Live Production](https://img.shields.io/badge/Live-deeppace.duckdns.org-10b981?style=flat-square&logo=nginx&logoColor=white)](https://deeppace.duckdns.org)
+[![Live Production](https://img.shields.io/badge/Live-deeppace.mersly.com-10b981?style=flat-square&logo=nginx&logoColor=white)](https://deeppace.mersly.com)
 [![Backend](https://img.shields.io/badge/.NET%2010-ASP.NET%20Core-512bd4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Frontend](https://img.shields.io/badge/Nuxt%204-Vue%203.5-00DC82?style=flat-square&logo=nuxtdotjs&logoColor=white)](https://nuxt.com/)
 [![Database](https://img.shields.io/badge/PostgreSQL%2017-pgvector-4169e1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
@@ -8,7 +8,7 @@
 [![CI/CD](https://img.shields.io/github/actions/workflow/status/Duycld03/techdaily/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI%2FCD)](https://github.com/Duycld03/techdaily/actions)
 [![Spec-Driven Development](https://img.shields.io/badge/Workflow-OpenSpec-7c3aed?style=flat-square)](https://github.com/Fission-AI/OpenSpec)
 
-> **Live Production (HTTPS):** [https://deeppace.duckdns.org](https://deeppace.duckdns.org)
+> **Live Production (HTTPS):** [https://deeppace.mersly.com](https://deeppace.mersly.com)
 
 An open, tech-agnostic active recall and deliberate practice platform for documentation, literature, and mental craft.
 
@@ -278,7 +278,7 @@ Jwt__Audience=DeepPaceUsers
 Jwt__ExpiryMinutes=60
 
 # Production CORS & Allowed Origins
-CORS_ALLOWED_ORIGINS=https://deeppace.duckdns.org,https://techdaily.duckdns.org
+CORS_ALLOWED_ORIGINS=https://deeppace.mersly.com,https://deeppace.duckdns.org,https://techdaily.duckdns.org
 
 # OAuth & Public Configuration
 GOOGLE_CLIENT_ID=<google-oauth-client-id>
@@ -314,13 +314,16 @@ docker compose -f docker-compose.prod.yml up -d
 ```
 
 ### 4. Google Cloud Console OAuth 2.0 Credentials
-When activating `https://deeppace.duckdns.org`, register the domain origins in Google Cloud Console:
+When activating `https://deeppace.mersly.com`, register the domain origins in Google Cloud Console:
 1. Navigate to **Google Cloud Console** > **APIs & Services** > **Credentials**.
 2. Edit your OAuth 2.0 Web Client ID.
 3. Under **Authorized JavaScript origins**, add:
-   - `https://deeppace.duckdns.org`
+   - `https://deeppace.mersly.com`
+   - `https://deeppace.duckdns.org` (retained for backward-compatible login)
    - `https://techdaily.duckdns.org` (retained for backward-compatible login)
 4. Under **Authorized redirect URIs**, add:
+   - `https://deeppace.mersly.com`
+   - `https://deeppace.mersly.com/login`
    - `https://deeppace.duckdns.org`
    - `https://deeppace.duckdns.org/login`
 ---

@@ -11,7 +11,7 @@ describe('SEO Metadata & Structured Data Configuration', () => {
     it('defines a canonical link pointing to the primary domain', () => {
       const canonical = link.find(l => l.rel === 'canonical')
       expect(canonical).toBeDefined()
-      expect(canonical?.href).toBe('https://deeppace.duckdns.org')
+      expect(canonical?.href).toBe('https://deeppace.mersly.com')
     })
 
     it('declares the dark theme color meta tag', () => {
@@ -29,7 +29,7 @@ describe('SEO Metadata & Structured Data Configuration', () => {
       expect(ogByProperty.get('og:type')).toBe('website')
       expect(ogByProperty.get('og:title')).toContain('DeepPace')
       expect(ogByProperty.get('og:description')).toBeDefined()
-      expect(ogByProperty.get('og:url')).toBe('https://deeppace.duckdns.org')
+      expect(ogByProperty.get('og:url')).toBe('https://deeppace.mersly.com')
       expect(ogByProperty.get('og:image')).toBeDefined()
       expect(ogByProperty.get('og:locale')).toBe('en_US')
       expect(ogByProperty.get('og:locale:alternate')).toBe('vi_VN')
@@ -58,7 +58,7 @@ describe('SEO Metadata & Structured Data Configuration', () => {
       expect(parsed['@type']).toEqual(expect.arrayContaining(['WebApplication', 'EducationalApplication']))
       expect(parsed.name).toBe('DeepPace')
       expect(parsed.alternateName).toBeUndefined()
-      expect(parsed.url).toBe('https://deeppace.duckdns.org')
+      expect(parsed.url).toBe('https://deeppace.mersly.com')
       expect(parsed.applicationCategory).toBe('EducationalApplication')
       expect(parsed.operatingSystem).toBe('All')
       expect(parsed.offers).toMatchObject({

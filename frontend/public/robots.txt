@@ -57,5 +57,4 @@ Disallow: /health
 Disallow: /uploads/
 
 # Canonical Sitemaps
-Sitemap: https://deeppace.duckdns.org/sitemap.xml
-Sitemap: https://deeppace.duckdns.org/sitemap.xml
+Sitemap: https://deeppace.mersly.com/sitemap.xml
