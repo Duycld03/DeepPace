@@ -8,7 +8,7 @@
 
 ## 2. Backend (Api)
 
-- [x] 2.1 Update fallback CORS origins and `ForwardedHeadersOptions` (`KnownIPNetworks.Clear()`, `KnownProxies.Clear()` for Docker/Cloudflare proxy chain) in `backend/src/DeepPace.Api/Program.cs` to include `https://deeppace.mersly.com` and `https://deeppace.duckdns.org` alongside `https://techdaily.duckdns.org`; verify build and test suite pass via `dotnet test backend/DeepPace.sln`
+- [x] 2.1 Update fallback CORS origins and `ForwardedHeadersOptions` (`KnownNetworks.Clear()`, `KnownProxies.Clear()` for Docker/Cloudflare proxy chain) in `backend/src/DeepPace.Api/Program.cs` to include `https://deeppace.mersly.com` and `https://deeppace.duckdns.org` alongside `https://techdaily.duckdns.org`; verify build and test suite pass via `dotnet test backend/DeepPace.sln`
 
 ## 3. Frontend & SEO
 
