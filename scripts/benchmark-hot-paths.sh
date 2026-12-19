@@ -36,32 +36,35 @@ measure_endpoint() {
 
   for _ in $(seq 1 "$ITERATIONS"); do
     if [ -n "$auth_header" ]; then
-      curl -sS -o /dev/null -H "Authorization: Bearer $auth_header" -H "Accept-Encoding: br, gzip" -w "%{time_total}\n" "$url" >> "$tmp"
+      curl -sS -o /dev/null -H "Authorization: Bearer $auth_header" -H "Accept-Encoding: br, gzip" -w "%{http_code} %{time_total}\n" "$url" >> "$tmp"
     else
-      curl -sS -o /dev/null -H "Accept-Encoding: br, gzip" -w "%{time_total}\n" "$url" >> "$tmp"
+      curl -sS -o /dev/null -H "Accept-Encoding: br, gzip" -w "%{http_code} %{time_total}\n" "$url" >> "$tmp"
     fi
   done
 
-  sort -n "$tmp" | awk -v label="$label" '
-    { a[NR]=$1*1000; sum+=$1*1000 }
+  sort -k2,2n "$tmp" | awk -v label="$label" '
+    { code=$1; t=$2*1000; a[NR]=t; sum+=t; if (code >= 400) errs++ }
     END {
-      p50=a[int((NR+1)*0.5)];
-      p95=a[int(NR*0.95 + 0.99)];
-      printf "  %-34s avg=%6.2fms  p50=%6.2fms  p95=%6.2fms  (n=%d)\n", label, sum/NR, p50, p95, NR
+      p50_i = int((NR+1)*0.5); if (p50_i < 1) p50_i = 1;
+      p95_i = int(NR*0.95 + 0.99); if (p95_i > NR) p95_i = NR;
+      status = errs > 0 ? sprintf("ERR(%d/%d)", errs, NR) : "OK"
+      printf "  %-34s %-10s avg=%6.2fms  p50=%6.2fms  p95=%6.2fms  (n=%d)\n", label, status, sum/NR, a[p50_i], a[p95_i], NR
     }'
 }
 
 echo ""
 echo "[2] Live HTTP Latency ($API_BASE_URL, n=$ITERATIONS)"
-if curl -sf --max-time 2 "${API_BASE_URL}/health" >/dev/null 2>&1; then
+if curl -sf --max-time 5 "${API_BASE_URL}/health" >/dev/null 2>&1; then
   measure_endpoint "GET /health" "${API_BASE_URL}/health"
-  measure_endpoint "GET /api/v1/catalog/categories" "${API_BASE_URL}/api/v1/catalog/categories"
-  measure_endpoint "GET /api/v1/catalog/documents" "${API_BASE_URL}/api/v1/catalog/documents"
   if [ -n "$AUTH_TOKEN" ]; then
+    measure_endpoint "GET /api/v1/categories" "${API_BASE_URL}/api/v1/categories" "$AUTH_TOKEN"
+    measure_endpoint "GET /api/v1/catalog/documents" "${API_BASE_URL}/api/v1/catalog/documents" "$AUTH_TOKEN"
     measure_endpoint "GET /api/v1/daily/today" "${API_BASE_URL}/api/v1/daily/today" "$AUTH_TOKEN"
     measure_endpoint "GET /api/v1/graph" "${API_BASE_URL}/api/v1/graph" "$AUTH_TOKEN"
     measure_endpoint "GET /api/v1/library/books" "${API_BASE_URL}/api/v1/library/books" "$AUTH_TOKEN"
-    measure_endpoint "GET /api/v1/insights" "${API_BASE_URL}/api/v1/insights" "$AUTH_TOKEN"
+    measure_endpoint "GET /api/v1/insights/meta" "${API_BASE_URL}/api/v1/insights/meta" "$AUTH_TOKEN"
+    measure_endpoint "GET /api/v1/insights/feed" "${API_BASE_URL}/api/v1/insights/feed" "$AUTH_TOKEN"
+    measure_endpoint "GET /api/v1/review/cards" "${API_BASE_URL}/api/v1/review/cards" "$AUTH_TOKEN"
   else
     echo "  (Set AUTH_TOKEN to benchmark authenticated routes)"
   fi
