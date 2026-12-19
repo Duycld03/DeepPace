@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
 import {
   AlertCircle,
@@ -129,7 +129,12 @@ onMounted(async () => {
     }
   }
 
-  startGooglePoll()
+  ensureGoogleScriptLoaded()
+})
+
+onBeforeUnmount(() => {
+  cleanupGoogleScriptListener()
+  stopGooglePoll()
 })
 
 watch(() => authStore.isLoggedIn, (loggedIn) => {
@@ -239,6 +244,50 @@ function initGoogleAuth(): GoogleTokenClient | null {
     }
   }
   return tokenClient
+}
+
+const GOOGLE_GSI_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
+let googleScriptEl: HTMLScriptElement | null = null
+
+function handleGoogleScriptLoad() {
+  stopGooglePoll()
+  initGoogleAuth()
+}
+
+function cleanupGoogleScriptListener() {
+  if (googleScriptEl) {
+    googleScriptEl.removeEventListener('load', handleGoogleScriptLoad)
+    googleScriptEl = null
+  }
+}
+
+function ensureGoogleScriptLoaded() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  if (!config.public.googleClientId) {
+    initGoogleAuth()
+    return
+  }
+
+  const google = getGoogleSdk()
+  if (google?.accounts?.oauth2 || google?.accounts?.id) {
+    initGoogleAuth()
+    return
+  }
+
+  let script = document.querySelector<HTMLScriptElement>(`script[src="${GOOGLE_GSI_SCRIPT_SRC}"]`)
+  if (!script) {
+    script = document.createElement('script')
+    script.src = GOOGLE_GSI_SCRIPT_SRC
+    script.async = true
+    script.defer = true
+    document.head.appendChild(script)
+  }
+
+  cleanupGoogleScriptListener()
+  googleScriptEl = script
+  script.addEventListener('load', handleGoogleScriptLoad)
+  googlePollAttempts = 0
+  startGooglePoll()
 }
 
 let googlePollAttempts = 0

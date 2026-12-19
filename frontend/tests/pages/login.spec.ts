@@ -383,4 +383,76 @@ describe('pages/login.vue', () => {
       globalRoute.useRoute = origUseRoute
     })
   })
+
+  describe('Route-scoped Google Identity Services script loading', () => {
+    const GSI_SRC = 'https://accounts.google.com/gsi/client'
+
+    beforeEach(async () => {
+      document.head.querySelectorAll(`script[src="${GSI_SRC}"]`).forEach(el => el.remove())
+      delete win.google
+      localStorage.clear()
+      const useCookieFn = (globalThis as unknown as { useCookie: (name: string) => { value: string | null } }).useCookie
+      useCookieFn('deeppace_token').value = null
+      useCookieFn('refreshToken').value = null
+      await useAuthStore().clearSession()
+    })
+
+    afterEach(() => {
+      document.head.querySelectorAll(`script[src="${GSI_SRC}"]`).forEach(el => el.remove())
+      delete win.google
+    })
+
+    it('dynamically injects one GSI script when googleClientId is set and initializes on load', async () => {
+      const initTokenClientSpy = vi.fn()
+      const initializeSpy = vi.fn()
+      const wrapper = mountLogin()
+
+      await flushPromises()
+      const scripts = document.head.querySelectorAll<HTMLScriptElement>(`script[src="${GSI_SRC}"]`)
+      expect(scripts).toHaveLength(1)
+      expect(scripts[0]?.async).toBe(true)
+      expect(scripts[0]?.defer).toBe(true)
+
+      win.google = {
+        accounts: {
+          oauth2: { initTokenClient: initTokenClientSpy },
+          id: { initialize: initializeSpy }
+        }
+      }
+      scripts[0]?.dispatchEvent(new Event('load'))
+      await flushPromises()
+
+      expect(initTokenClientSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ client_id: 'mock-google-client-id' })
+      )
+      expect(initializeSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ client_id: 'mock-google-client-id' })
+      )
+      wrapper.unmount()
+    })
+
+    it('does not inject GSI script when googleClientId is empty', async () => {
+      globalObj.useRuntimeConfig().public.googleClientId = ''
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const wrapper = mountLogin()
+
+      await flushPromises()
+      expect(document.head.querySelectorAll(`script[src="${GSI_SRC}"]`)).toHaveLength(0)
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        '[DeepPace Auth] Google Client ID is not configured. Google Sign-In is disabled.'
+      )
+      wrapper.unmount()
+    })
+
+    it('reuses existing GSI script tag across remounts without duplication', async () => {
+      const first = mountLogin()
+      await flushPromises()
+      first.unmount()
+
+      const second = mountLogin()
+      await flushPromises()
+      expect(document.head.querySelectorAll(`script[src="${GSI_SRC}"]`)).toHaveLength(1)
+      second.unmount()
+    })
+  })
 })

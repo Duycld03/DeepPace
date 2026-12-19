@@ -70,6 +70,13 @@ export default defineNuxtConfig({
         'Cross-Origin-Embedder-Policy': 'credentialless',
         'Cross-Origin-Resource-Policy': 'cross-origin'
       }
+    },
+    // @nuxtjs/i18n emits build-hashed message bundles (/_i18n/<hash>/<locale>/messages.json)
+    // that are safe for long-lived immutable caching instead of the default max-age=10.
+    '/_i18n/**': {
+      headers: {
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      }
     }
   },
 
@@ -140,7 +147,6 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap' }
       ],
       script: [
-        { src: 'https://accounts.google.com/gsi/client', async: true, defer: true },
         (() => {
           const schema = JSON.stringify({
             '@context': 'https://schema.org',
