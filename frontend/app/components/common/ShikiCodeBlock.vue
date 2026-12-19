@@ -88,13 +88,13 @@ async function copyCode() {
         <slot name="left">
           <FileCode2 class="h-4 w-4 shrink-0 text-brand-500 dark:text-brand-400" />
           <span
-            class="font-mono uppercase tracking-wider text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 font-bold truncate"
+            class="font-mono uppercase tracking-wider text-xs text-slate-700 dark:text-slate-300 font-bold truncate"
           >{{ displayLabel }}</span>
         </slot>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span class="hidden sm:inline-block rounded bg-slate-200/80 dark:bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-600 dark:text-slate-400">
+        <span class="hidden sm:inline-block rounded bg-slate-200/80 dark:bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:text-slate-400">
           {{ displayLabel }}
         </span>
         <button

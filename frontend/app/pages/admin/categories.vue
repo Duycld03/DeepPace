@@ -346,11 +346,11 @@ async function handleConfirmDelete() {
                   {{ categoryStore.getCategoryName(cat, locale) }}
                 </span>
                 <span class="flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                  <span class="rounded bg-slate-100 dark:bg-white/10 px-1.5 py-0.5 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                  <span class="rounded bg-slate-100 dark:bg-white/10 px-1.5 py-0.5 text-xs font-mono text-slate-600 dark:text-slate-300">
                     #{{ cat.sortOrder }}
                   </span>
                   <span
-                    class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                    class="rounded-full px-2 py-0.5 text-xs font-semibold"
                     :class="cat.isActive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-500/10 text-slate-500 dark:text-slate-400'"
                   >
                     {{ cat.isActive ? $t('admin.categories.status.active') : $t('admin.categories.status.inactive') }}
@@ -359,8 +359,8 @@ async function handleConfirmDelete() {
               </span>
 
               <span class="mt-1 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span class="font-mono text-[11px] text-brand-600 dark:text-brand-400 truncate">{{ cat.slug }}</span>
-                <span v-if="cat.nameEn !== cat.nameVi" class="text-[11px] truncate max-w-[140px] text-slate-400">
+                <span class="font-mono text-xs text-brand-600 dark:text-brand-400 truncate">{{ cat.slug }}</span>
+                <span v-if="cat.nameEn !== cat.nameVi" class="text-xs truncate max-w-[140px] text-slate-400">
                   {{ cat.nameEn }}
                 </span>
               </span>
@@ -469,7 +469,7 @@ async function handleConfirmDelete() {
               <div class="space-y-1">
                 <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('admin.categories.fields.slug') }}</span>
                 <p class="font-mono text-sm text-brand-600 dark:text-brand-400">{{ selectedCategory.slug }}</p>
-                <p class="text-[11px] text-slate-400">Immutable identifier across all versions and references.</p>
+                <p class="text-xs text-slate-400">Immutable identifier across all versions and references.</p>
               </div>
 
               <div class="space-y-1">

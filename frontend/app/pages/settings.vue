@@ -546,7 +546,7 @@ async function handleTimezoneChange(newTz: string | number) {
                   <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                     {{ name || authStore.user?.name || 'Developer' }}
                   </div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
                     {{ authStore.user?.email || 'authenticated' }}
                   </div>
                 </div>
@@ -556,7 +556,7 @@ async function handleTimezoneChange(newTz: string | number) {
                 <span
                   v-if="isProfileReady"
                   data-testid="settings-role-badge"
-                  class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 whitespace-nowrap shrink-0"
+                  class="px-2 py-0.5 rounded-md text-xs font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 whitespace-nowrap shrink-0"
                 >
                   {{ targetRole }}
                 </span>
@@ -677,7 +677,7 @@ async function handleTimezoneChange(newTz: string | number) {
                   <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                     {{ $t('settings.auto_advance') }}
                   </div>
-                  <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                  <div class="text-xs text-slate-500 dark:text-slate-400">
                     {{ $t('settings.auto_advance_desc') }}
                   </div>
                 </div>
@@ -765,7 +765,7 @@ async function handleTimezoneChange(newTz: string | number) {
                 <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                   {{ $t('settings.web_push_toggle') }}
                 </div>
-                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                <div class="text-xs text-slate-500 dark:text-slate-400">
                   {{ isSubscribed ? $t('settings.web_push_enabled_desc') : $t('settings.web_push_disabled_desc') }}
                 </div>
               </div>
@@ -828,7 +828,7 @@ async function handleTimezoneChange(newTz: string | number) {
                     {{ $t('settings.preferred_study_time') }}
                   </label>
                   <AppTimePicker v-model="preferredStudyTime" />
-                  <p class="text-[11px] text-slate-500">{{ $t('settings.preferred_study_time_desc') }}</p>
+                  <p class="text-xs text-slate-500">{{ $t('settings.preferred_study_time_desc') }}</p>
                 </div>
 
                 <div class="p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] space-y-2">
@@ -836,7 +836,7 @@ async function handleTimezoneChange(newTz: string | number) {
                     {{ $t('settings.streak_alert_time') }}
                   </label>
                   <AppTimePicker v-model="streakAlertTime" />
-                  <p class="text-[11px] text-slate-500">{{ $t('settings.streak_alert_time_desc') }}</p>
+                  <p class="text-xs text-slate-500">{{ $t('settings.streak_alert_time_desc') }}</p>
                 </div>
               </div>
             </div>
@@ -953,7 +953,7 @@ async function handleTimezoneChange(newTz: string | number) {
                       :style="{ width: `${pwdAnalysis.width}%` }"
                     />
                   </div>
-                  <div class="text-[11px] font-semibold text-right" :class="pwdAnalysis.color.split(' ')[1]">
+                  <div class="text-xs font-semibold text-right" :class="pwdAnalysis.color.split(' ')[1]">
                     {{ pwdAnalysis.label }}
                   </div>
                 </div>

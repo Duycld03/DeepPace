@@ -82,8 +82,7 @@ onUnmounted(() => {
         <Search class="w-4 h-4" :stroke-width="1.5" />
       </button>
 
-      <span v-if="focusStore.data?.pacer?.totalChunks || focusStore.data?.documentChunk" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-canvas-subtle border border-slate-200 dark:border-white/[0.08] text-slate-800 dark:text-slate-200">
-        <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+      <span v-if="focusStore.data?.pacer?.totalChunks || focusStore.data?.documentChunk" class="hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-canvas-subtle border border-slate-200 dark:border-white/[0.08] text-slate-800 dark:text-slate-200">
         <span>
           {{ $t('dashboard.active_slice_badge', { current: focusStore.data?.pacer?.currentChunkOrder || focusStore.data?.documentChunk?.chunkOrder || 1, total: focusStore.data?.pacer?.totalChunks || 1 }) }}
         </span>
@@ -103,7 +102,7 @@ onUnmounted(() => {
           <Search class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-brand-500 transition-colors shrink-0" :stroke-width="1.5" />
           <span class="truncate">{{ $t('command_palette.trigger_placeholder') }}</span>
         </span>
-        <kbd class="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/[0.08] shrink-0">
+        <kbd class="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-mono font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/[0.08] shrink-0">
           ⌘K
         </kbd>
       </button>
@@ -186,7 +185,7 @@ onUnmounted(() => {
             <nav class="space-y-4">
               <div v-for="group in navGroups" :key="group.titleKey" class="space-y-0.5">
                 <!-- Category Header -->
-                <div class="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div class="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   {{ $t(group.titleKey) }}
                 </div>
 

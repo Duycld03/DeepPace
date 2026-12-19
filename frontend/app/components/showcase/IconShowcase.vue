@@ -110,11 +110,11 @@ function handleCopy(name: string) {
     <div class="flex flex-wrap items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-xl bg-slate-100 dark:bg-canvas-elevated border border-slate-200/80 dark:border-white/[0.08] text-xs text-slate-600 dark:text-slate-400">
       <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Library:</strong> Lucide Vue Next</div>
       <div class="w-px h-3.5 bg-slate-300 dark:bg-white/[0.1] hidden sm:block" />
-      <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Size:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-[11px] bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20">20px / 18px</code></div>
+      <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Size:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-xs bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20">20px / 18px</code></div>
       <div class="w-px h-3.5 bg-slate-300 dark:bg-white/[0.1] hidden sm:block" />
-      <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Stroke:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-[11px] bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20">1.5px round</code></div>
+      <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Stroke:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-xs bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20">1.5px round</code></div>
       <div class="w-px h-3.5 bg-slate-300 dark:bg-white/[0.1] hidden sm:block" />
-      <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Color:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-[11px] bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20">text-brand-400</code></div>
+      <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Color:</strong> <code class="px-1.5 py-0.5 rounded font-mono text-xs bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20">text-brand-400</code></div>
       <div class="w-px h-3.5 bg-slate-300 dark:bg-white/[0.1] hidden sm:block" />
       <div class="flex items-center gap-1.5"><strong class="text-slate-900 dark:text-white">Total:</strong> {{ totalIcons }} icons</div>
     </div>
@@ -123,7 +123,7 @@ function handleCopy(name: string) {
     <div v-for="cat in iconCategories" :key="cat.group" class="space-y-3">
       <div class="flex items-center gap-2.5">
         <h4 class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">{{ cat.group }}</h4>
-        <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-canvas-subtle border border-slate-200/80 dark:border-white/[0.08]">{{ cat.icons.length }}</span>
+        <span class="px-1.5 py-0.5 rounded text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-canvas-subtle border border-slate-200/80 dark:border-white/[0.08]">{{ cat.icons.length }}</span>
         <div class="flex-1 h-px bg-slate-200/80 dark:border-white/[0.08]" />
       </div>
 
@@ -140,7 +140,7 @@ function handleCopy(name: string) {
             <component :is="item.icon" :size="20" :stroke-width="1.5" />
           </div>
           <span class="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-brand-400 transition-colors">{{ item.name }}</span>
-          <span class="text-[11px] text-slate-400">{{ item.vn }}</span>
+          <span class="text-xs text-slate-400">{{ item.vn }}</span>
         </button>
       </div>
     </div>

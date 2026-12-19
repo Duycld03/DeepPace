@@ -168,11 +168,10 @@ onBeforeUnmount(() => {
     class="glass-panel p-2.5 space-y-1.5 select-none rounded-2xl border border-slate-200/90 dark:border-white/[0.08] dark:bg-canvas-subtle"
   >
     <div class="flex items-center justify-between px-1">
-      <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+      <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
         <Compass class="w-3.5 h-3.5 text-brand-500" />
         Minimap
       </span>
-      <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse" />
     </div>
     <canvas
       ref="canvasRef"

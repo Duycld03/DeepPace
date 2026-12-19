@@ -26,13 +26,13 @@ const emit = defineEmits<{ (e: 'review'): void }>()
           <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
             {{ $t('review.atrisk_title') }}
           </h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ $t('review.atrisk_desc') }}
           </p>
         </div>
       </div>
       <span
-        class="px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 tabular-nums"
+        class="px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 tabular-nums"
       >
         {{ atRiskCount }} {{ $t('review.atrisk_total') }}
       </span>
@@ -48,7 +48,7 @@ const emit = defineEmits<{ (e: 'review'): void }>()
         </span>
         <div class="min-w-0">
           <div class="text-lg font-black leading-none tabular-nums">{{ overdueCount }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
             {{ $t('review.atrisk_overdue') }}
           </div>
         </div>
@@ -61,7 +61,7 @@ const emit = defineEmits<{ (e: 'review'): void }>()
         </span>
         <div class="min-w-0">
           <div class="text-lg font-black leading-none tabular-nums">{{ leechCount }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
             {{ $t('review.atrisk_leech') }}
           </div>
         </div>

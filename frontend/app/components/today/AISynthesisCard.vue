@@ -42,8 +42,7 @@ function handleRetry() {
           <span class="whitespace-nowrap shrink-0">{{ $t('pacer.ai_synthesis_badge') }}</span>
         </div>
 
-        <div class="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 font-mono">
-          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        <div class="text-xs text-slate-400 dark:text-slate-500 font-mono">
           <span>{{ elapsedSeconds }}s</span>
         </div>
       </div>

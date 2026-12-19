@@ -119,7 +119,7 @@ onClickOutside(typographyDropdownRef, () => {
       </h1>
       <p
         v-if="currentChunk"
-        class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate max-w-[180px] sm:max-w-sm mx-auto"
+        class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[180px] sm:max-w-sm mx-auto"
       >
         <span class="hidden sm:inline">{{
           $t("reader.slice_of", {
@@ -200,7 +200,7 @@ onClickOutside(typographyDropdownRef, () => {
                 :title="$t('reader.font_smaller')"
               >
                 <span class="text-xs font-bold">A</span>
-                <span class="text-[10px] font-mono">−</span>
+                <span class="text-xs font-mono">−</span>
               </button>
               <div class="flex items-center gap-1.5 px-2">
                 <span
@@ -222,7 +222,7 @@ onClickOutside(typographyDropdownRef, () => {
                 :title="$t('reader.font_larger')"
               >
                 <span class="text-sm font-black">A</span>
-                <span class="text-[10px] font-mono">+</span>
+                <span class="text-xs font-mono">+</span>
               </button>
             </div>
           </div>

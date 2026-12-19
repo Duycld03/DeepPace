@@ -713,7 +713,7 @@ const showSubBar = computed(() => hasAlwaysVisibleSubBar.value || hasLoadedDurat
             @click="toggleSleepTimerMenu"
           >
             <Moon class="w-3.5 h-3.5 shrink-0" :stroke-width="2" aria-hidden="true" />
-            <span v-if="sleepTimerLabel" class="tabular-nums font-medium text-[11px] leading-none">{{ sleepTimerLabel }}</span>
+            <span v-if="sleepTimerLabel" class="tabular-nums font-medium text-xs leading-none">{{ sleepTimerLabel }}</span>
           </button>
 
           <!-- Dropdown Menu -->
@@ -721,7 +721,7 @@ const showSubBar = computed(() => hasAlwaysVisibleSubBar.value || hasLoadedDurat
             v-if="isSleepTimerOpen"
             class="absolute top-full mt-1.5 right-0 z-40 w-44 rounded-xl border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-canvas-elevated shadow-lg p-1 text-xs space-y-0.5"
           >
-            <div class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div class="px-2.5 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">
               {{ t('reader.audio_sleep_timer') }}
             </div>
             <button

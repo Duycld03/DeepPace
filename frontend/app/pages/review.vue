@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useEventListener, useDebounceFn } from '@vueuse/core'
 import {
   CheckCircle,
-  Sparkles,
+  BookOpen,
   Layers,
   Clock,
   Search,
@@ -427,7 +427,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
             <span>{{ $t('review.tab_session') }}</span>
             <span
               v-if="reviewStore.cards.length > 0"
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/20 ml-0.5"
+              class="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/20 ml-0.5"
             >
               {{ reviewStore.cards.length }}
             </span>
@@ -448,7 +448,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
             <span>{{ $t('review.tab_management') }}</span>
             <span
               v-if="reviewStore.deckStatistics.totalCards > 0"
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/60 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 ml-0.5 border border-slate-300/40 dark:border-white/[0.08]"
+              class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200/60 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 ml-0.5 border border-slate-300/40 dark:border-white/[0.08]"
             >
               {{ reviewStore.deckStatistics.totalCards }}
             </span>
@@ -478,7 +478,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
       <!-- Loading State -->
       <div v-if="reviewStore.isLoading" class="flex flex-col items-center gap-3 text-slate-500 dark:text-slate-400 text-sm py-16">
         <div class="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin"></div>
-        <span>Loading Spaced Repetition Deck...</span>
+        <span>{{ $t('review.loading_deck') }}</span>
       </div>
 
       <!-- Active Review Deck with Unboxed Direct-Canvas Architecture -->
@@ -515,7 +515,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
                 ></div>
               </div>
 
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <div class="flex items-center justify-between text-xs text-slate-400">
                 <span>{{ sessionProgress.percentage }}% {{ $t('review.complete') }}</span>
                 <span>{{ reviewStore.cards.length }} {{ $t('review.remaining') }}</span>
               </div>
@@ -532,21 +532,21 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
 
               <div class="grid grid-cols-2 gap-2 text-xs">
                 <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
-                  <span class="text-[11px] text-slate-400 block">{{ $t('review.ease_factor_label') || 'Ease Factor' }}</span>
+                  <span class="text-xs text-slate-400 block">{{ $t('review.ease_factor_label') || 'Ease Factor' }}</span>
                   <span class="font-mono font-bold text-slate-800 dark:text-slate-200 text-sm">
                     {{ currentCard.easeFactor.toFixed(2) }}
                   </span>
                 </div>
                 <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
-                  <span class="text-[11px] text-slate-400 block">{{ $t('review.interval_label') || 'Current Interval' }}</span>
+                  <span class="text-xs text-slate-400 block">{{ $t('review.interval_label') || 'Current Interval' }}</span>
                   <span class="font-mono font-bold text-slate-800 dark:text-slate-200 text-sm">
                     {{ currentCard.intervalDays }} {{ $t('review.days') }}
                   </span>
                 </div>
               </div>
 
-              <p class="text-[11px] text-slate-400 leading-relaxed font-mono">
-                Formula: $I_n = I_{n-1} \times \text{EF}$. Next interval scales from {{ currentCard.intervalDays }}d up to {{ Math.round(currentCard.intervalDays * Number(currentCard.easeFactor || 2.5)) }}d.
+              <p class="text-xs text-slate-400 leading-relaxed font-mono tabular-nums">
+                Iₙ = Iₙ₋₁ × EF ({{ currentCard.intervalDays }}d → {{ Math.round(currentCard.intervalDays * Number(currentCard.easeFactor || 2.5)) }}d)
               </p>
             </div>
 
@@ -559,15 +559,15 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
               <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
                 <div class="flex items-center justify-between">
                   <span>{{ $t('review.flip_unflip') }}</span>
-                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">Space</span>
+                  <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">Space</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span>{{ $t('review.grade_sm2') }}</span>
-                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">1, 2, 3, 4</span>
+                  <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">1, 2, 3, 4</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span>{{ $t('review.edit_card_shortcut') }}</span>
-                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">E</span>
+                  <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">E</span>
                 </div>
               </div>
             </div>
@@ -601,8 +601,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
             <span class="text-slate-400">{{ $t('review.cards_unit') }}</span>
           </div>
           <span class="text-slate-300 dark:text-white/10">•</span>
-          <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <div class="text-emerald-600 dark:text-emerald-400 font-semibold">
             <span>100% {{ $t('review.complete') }}</span>
           </div>
         </div>
@@ -621,7 +620,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
             to="/today"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm border border-slate-200 dark:border-white/[0.08] transition-all whitespace-nowrap shrink-0"
           >
-            <Sparkles class="w-4 h-4 text-brand-500" />
+            <BookOpen class="w-4 h-4 text-brand-500" />
             <span>{{ $t('review.cram_practice_btn') }}</span>
           </NuxtLink>
         </div>
@@ -685,7 +684,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
             <span>{{ $t('review.advanced_filter_btn') }}</span>
             <span
               v-if="activeFilterCount > 0"
-              class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand-600 text-white leading-tight"
+              class="ml-1 px-1.5 py-0.2 rounded-full text-xs font-bold bg-brand-600 text-white leading-tight"
             >
               {{ activeFilterCount }}
             </span>
@@ -711,7 +710,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
             >
               <X class="w-3.5 h-3.5" />
             </button>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">⌘K</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-mono text-slate-400 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">⌘K</span>
           </div>
         </div>
       </div>

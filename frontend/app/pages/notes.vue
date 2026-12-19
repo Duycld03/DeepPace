@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import { Highlighter, Trash2, BookOpen, AlertTriangle, Zap, Search, Sparkles, X, Pencil, Check } from 'lucide-vue-next'
+import { Highlighter, Trash2, BookOpen, AlertTriangle, Zap, Search, PenLine, X, Pencil, Check } from 'lucide-vue-next'
 import BasePagination from '~/components/common/BasePagination.vue'
 import BoardLayout from '~/components/layout/BoardLayout.vue'
 import AppModal from '~/components/ui/AppModal.vue'
@@ -394,7 +394,7 @@ async function confirmDeleteHighlight() {
         <template #content>
           <div v-if="notesStore.isLoading" class="flex flex-col items-center justify-center py-20 text-slate-500 dark:text-slate-400 text-sm">
             <div class="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin mb-3"></div>
-            <span>Loading saved highlights...</span>
+            <span>{{ $t('notes.loading') }}</span>
           </div>
 
           <div v-else-if="filteredHighlights.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -412,7 +412,7 @@ async function confirmDeleteHighlight() {
                     type="button"
                     @click.stop="item.tags?.length ? selectTag(getPrimaryTag(item)) : null"
                     :class="[
-                      'rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors shrink-0 cursor-pointer',
+                      'rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer',
                       selectedTag === getPrimaryTag(item).toLowerCase()
                         ? 'bg-brand-600 text-white shadow-xs'
                         : 'bg-brand-500/10 text-brand-600 dark:text-brand-300 hover:bg-brand-500/20'
@@ -445,9 +445,9 @@ async function confirmDeleteHighlight() {
                 <div class="space-y-2">
                   <template v-if="item.note">
                     <div class="space-y-1">
-                      <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1">
-                        <Sparkles class="w-3 h-3 shrink-0" />
-                        <span>Personal Note</span>
+                      <div class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1">
+                        <PenLine class="w-3 h-3 shrink-0" />
+                        <span>{{ $t('notes.personal_note_label') }}</span>
                       </div>
                       <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-relaxed line-clamp-2">
                         {{ item.note }}
@@ -479,7 +479,7 @@ async function confirmDeleteHighlight() {
                       type="button"
                       @click.stop="selectTag(tag)"
                       :class="[
-                        'px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer truncate max-w-[100px]',
+                        'px-2 py-0.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer truncate max-w-[100px]',
                         selectedTag === tag.trim().replace(/^#/, '').toLowerCase()
                           ? 'bg-brand-600 text-white border-transparent shadow-xs'
                           : 'bg-slate-100 dark:bg-canvas-subtle hover:bg-brand-100 dark:hover:bg-brand-900/40 text-slate-600 dark:text-slate-400 hover:text-brand-700 dark:hover:text-brand-300 border-slate-200 dark:border-white/[0.08]'
@@ -489,7 +489,7 @@ async function confirmDeleteHighlight() {
                     </button>
                     <span
                       v-if="getSecondaryTags(item).length > 1"
-                      class="px-1.5 py-0.5 rounded-md text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-canvas-subtle border border-slate-200 dark:border-white/[0.08] shrink-0"
+                      class="px-1.5 py-0.5 rounded-md text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-canvas-subtle border border-slate-200 dark:border-white/[0.08] shrink-0"
                     >
                       +{{ getSecondaryTags(item).length - 1 }}
                     </span>
@@ -614,7 +614,7 @@ async function confirmDeleteHighlight() {
         <div v-if="activeModalTab === 'preview'" class="space-y-4">
           <!-- Document Source Metadata & Full Excerpt Quote -->
           <div class="space-y-2">
-            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <BookOpen class="w-3.5 h-3.5 text-brand-500 shrink-0" />
               <span class="truncate">{{ editingHighlight.bookTitle || 'Document' }} <span class="text-slate-300 dark:text-slate-600">•</span> {{ editingHighlight.chapterTitle || 'Reading Slice' }}</span>
             </div>
@@ -626,7 +626,7 @@ async function confirmDeleteHighlight() {
           <!-- Personal Reflection Note Rendered via Markdown -->
           <div class="space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5">
-              <Sparkles class="w-3.5 h-3.5 shrink-0" />
+              <PenLine class="w-3.5 h-3.5 shrink-0" />
               <span>{{ $t('notes.reflection_note') }}</span>
             </div>
 
@@ -643,7 +643,7 @@ async function confirmDeleteHighlight() {
 
           <!-- Highlight Tags -->
           <div v-if="editingHighlight.tags && editingHighlight.tags.length > 0" class="space-y-1.5 pt-1">
-            <div class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Tags</div>
+            <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Tags</div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span
                 v-for="(tag, i) in editingHighlight.tags"
@@ -660,7 +660,7 @@ async function confirmDeleteHighlight() {
         <div v-else class="space-y-4">
           <!-- Source Excerpt Context (Read-Only) -->
           <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <BookOpen class="w-3.5 h-3.5 text-brand-500 shrink-0" />
               <span class="truncate">{{ editingHighlight.bookTitle || 'Document' }} • {{ editingHighlight.chapterTitle || 'Reading Slice' }}</span>
             </div>
@@ -695,7 +695,7 @@ async function confirmDeleteHighlight() {
               :placeholder="$t('reader.tags_placeholder')"
               @keydown.enter.prevent="saveModalEditing"
             />
-            <p class="text-[11px] text-slate-400 dark:text-slate-500">
+            <p class="text-xs text-slate-400 dark:text-slate-500">
               Separate tags with commas (e.g. storage, concurrency, vue)
             </p>
           </div>

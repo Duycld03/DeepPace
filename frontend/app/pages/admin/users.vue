@@ -260,13 +260,13 @@ const totalPages = computed(() => Math.ceil(store.totalCount / store.pageSize) |
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span
                     v-if="user.role"
-                    class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/20 whitespace-nowrap shrink-0"
+                    class="px-2 py-0.5 text-xs font-semibold rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/20 whitespace-nowrap shrink-0"
                     data-testid="user-role-badge"
                   >
                     {{ getRoleBadgeLabel(user.role) }}
                   </span>
                   <span
-                    class="px-2 py-0.5 text-[11px] font-semibold rounded-md whitespace-nowrap shrink-0"
+                    class="px-2 py-0.5 text-xs font-semibold rounded-md whitespace-nowrap shrink-0"
                     :class="user.status === 'Active' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'"
                   >
                     {{ user.status === 'Active' ? $t('admin_users.status_active') : $t('admin_users.status_suspended') }}

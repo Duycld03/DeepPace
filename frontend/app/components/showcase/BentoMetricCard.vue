@@ -72,7 +72,7 @@ const deltaClass = computed(() => {
           :style="{ width: `${clampedProgress}%` }"
         />
       </div>
-      <div class="flex items-center justify-between text-[11px]">
+      <div class="flex items-center justify-between text-xs">
         <span class="tabular-nums text-slate-400 dark:text-slate-500">{{ clampedProgress }}%</span>
         <span v-if="delta" :class="['font-semibold tabular-nums', deltaClass]">{{ delta }}</span>
       </div>

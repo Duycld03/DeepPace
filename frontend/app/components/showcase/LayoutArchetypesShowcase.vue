@@ -205,7 +205,7 @@ const tagColor: Record<string, string> = {
           <div class="space-y-1.5">
             <div v-for="h in hotkeys" :key="h.keys" class="flex items-center justify-between text-sm">
               <span class="text-slate-600 dark:text-slate-300">{{ h.action }}</span>
-              <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400">
+              <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400">
                 {{ h.keys }}
               </kbd>
             </div>
@@ -235,7 +235,7 @@ const tagColor: Record<string, string> = {
             ]"
           >
             {{ r.label }}
-            <span class="mt-0.5 text-[10px] font-normal opacity-70">{{ r.hint }}</span>
+            <span class="mt-0.5 text-xs font-normal opacity-70">{{ r.hint }}</span>
           </button>
         </div>
       </template>
@@ -275,7 +275,7 @@ const tagColor: Record<string, string> = {
           </span>
           <span
             v-if="s.badge"
-            class="rounded-full bg-brand-500 px-1.5 text-[11px] font-bold tabular-nums text-white"
+            class="rounded-full bg-brand-500 px-1.5 text-xs font-bold tabular-nums text-white"
           >
             {{ s.badge }}
           </span>
@@ -361,7 +361,7 @@ const tagColor: Record<string, string> = {
             placeholder="Search highlights..."
             class="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-white/[0.08] dark:bg-canvas-subtle dark:text-slate-100 dark:placeholder:text-slate-500"
           />
-          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] text-slate-400 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-500">⌘K</kbd>
+          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-400 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-500">⌘K</kbd>
         </div>
         <button
           type="button"
@@ -420,10 +420,10 @@ const tagColor: Record<string, string> = {
             class="group flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-brand-400/50 dark:border-white/[0.08] dark:bg-canvas-elevated dark:hover:border-brand-500/40"
           >
             <div class="mb-2 flex items-center justify-between">
-              <span :class="['rounded-full px-2 py-0.5 text-[11px] font-medium', tagColor[n.tag] ?? 'bg-slate-500/10 text-slate-500']">
+              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', tagColor[n.tag] ?? 'bg-slate-500/10 text-slate-500']">
                 {{ n.tag }}
               </span>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500">{{ n.src }}</span>
+              <span class="text-xs text-slate-400 dark:text-slate-500">{{ n.src }}</span>
             </div>
             <h4 class="text-sm font-semibold text-slate-900 dark:text-white">{{ n.title }}</h4>
             <p class="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{{ n.excerpt }}</p>
@@ -490,12 +490,12 @@ const tagColor: Record<string, string> = {
           <div class="glass-card p-4 rounded-xl space-y-2">
             <span class="text-xs font-bold text-slate-500">Micro-Drill 01</span>
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Raft Consensus Quorum Calculations</p>
-            <span class="text-[11px] text-slate-400">5 questions • 4 min</span>
+            <span class="text-xs text-slate-400">5 questions • 4 min</span>
           </div>
           <div class="glass-card p-4 rounded-xl space-y-2">
             <span class="text-xs font-bold text-slate-500">Micro-Drill 02</span>
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">PostgreSQL MVCC &amp; Isolation Levels</p>
-            <span class="text-[11px] text-slate-400">8 questions • 6 min</span>
+            <span class="text-xs text-slate-400">8 questions • 6 min</span>
           </div>
         </div>
       </template>

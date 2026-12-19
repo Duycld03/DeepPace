@@ -19,7 +19,7 @@ const emit = defineEmits<{
     >
       <div class="flex items-center gap-1.5">
         <span class="font-bold text-sm sm:text-base tracking-tight">{{ $t('review.grade_again') }}</span>
-        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-200/60 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-300/40 dark:border-rose-500/30">1</kbd>
+        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-rose-200/60 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-300/40 dark:border-rose-500/30">1</kbd>
       </div>
       <span class="text-xs text-rose-500 dark:text-rose-400/80 mt-1">{{ $t('review.grade_again_desc') }}</span>
     </button>
@@ -33,7 +33,7 @@ const emit = defineEmits<{
     >
       <div class="flex items-center gap-1.5">
         <span class="font-bold text-sm sm:text-base tracking-tight">{{ $t('review.grade_hard') }}</span>
-        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-200/60 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300/40 dark:border-amber-500/30">2</kbd>
+        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-amber-200/60 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300/40 dark:border-amber-500/30">2</kbd>
       </div>
       <span class="text-xs text-amber-600 dark:text-amber-400/80 mt-1">{{ $t('review.grade_hard_desc') }}</span>
     </button>
@@ -47,7 +47,7 @@ const emit = defineEmits<{
     >
       <div class="flex items-center gap-1.5">
         <span class="font-bold text-sm sm:text-base tracking-tight">{{ $t('review.grade_good') }}</span>
-        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-200/60 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-300/40 dark:border-sky-500/30">3</kbd>
+        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-sky-200/60 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-300/40 dark:border-sky-500/30">3</kbd>
       </div>
       <span class="text-xs text-sky-600 dark:text-sky-400/80 mt-1">{{ $t('review.grade_good_desc') }}</span>
     </button>
@@ -61,7 +61,7 @@ const emit = defineEmits<{
     >
       <div class="flex items-center gap-1.5">
         <span class="font-bold text-sm sm:text-base tracking-tight">{{ $t('review.grade_easy') }}</span>
-        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-brand-200/60 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 border border-brand-300/40 dark:border-brand-500/30">4</kbd>
+        <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-brand-200/60 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 border border-brand-300/40 dark:border-brand-500/30">4</kbd>
       </div>
       <span class="text-xs text-brand-600 dark:text-brand-400/80 mt-1">{{ $t('review.grade_easy_desc') }}</span>
     </button>

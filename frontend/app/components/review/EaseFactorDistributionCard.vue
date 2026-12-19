@@ -57,7 +57,7 @@ const buckets = computed(() => {
         <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
           {{ $t('review.ease_dist_title') }}
         </h3>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           {{ $t('review.ease_dist_desc') }}
         </p>
       </div>
@@ -72,7 +72,7 @@ const buckets = computed(() => {
           </span>
           <span class="flex items-center gap-2 whitespace-nowrap shrink-0 text-slate-500 dark:text-slate-400">
             <span
-              class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 tabular-nums"
+              class="px-1.5 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 tabular-nums"
             >
               {{ bucket.range }}
             </span>

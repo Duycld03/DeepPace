@@ -63,7 +63,7 @@ const languageBadge = computed(() => {
         </div>
 
         <!-- Language Badge -->
-        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] shrink-0">
+        <span class="px-2 py-0.5 rounded-md text-xs font-bold tracking-wider bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] shrink-0">
           {{ languageBadge }}
         </span>
       </div>

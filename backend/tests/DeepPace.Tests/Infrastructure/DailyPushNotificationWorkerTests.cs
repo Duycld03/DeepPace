@@ -124,7 +124,7 @@ public class DailyPushNotificationWorkerTests : IDisposable
         // Assert
         dispatched.Should().Be(1);
         _mockWebPushService.DispatchedPayloads.Should().HaveCount(1);
-        _mockWebPushService.DispatchedPayloads[0].Title.Should().Be("Daily Study Focus 📚");
+        _mockWebPushService.DispatchedPayloads[0].Title.Should().Be("Daily Study Focus");
 
         using (var verifyDb = CreateDbContext())
         {
@@ -183,7 +183,7 @@ public class DailyPushNotificationWorkerTests : IDisposable
         // Assert
         dispatched.Should().Be(1);
         _mockWebPushService.DispatchedPayloads.Should().HaveCount(1);
-        _mockWebPushService.DispatchedPayloads[0].Title.Should().Be("Keep Your Streak Alive! 🔥");
+        _mockWebPushService.DispatchedPayloads[0].Title.Should().Be("Keep Your Streak Alive");
         _mockWebPushService.DispatchedPayloads[0].Body.Should().Contain("1-day streak");
     }
 
@@ -417,7 +417,7 @@ public class DailyPushNotificationWorkerTests : IDisposable
 
         dispatched0105.Should().Be(1);
         _mockWebPushService.DispatchedPayloads.Should().HaveCount(1);
-        _mockWebPushService.DispatchedPayloads[0].Title.Should().Be("Daily Study Focus 📚");
+        _mockWebPushService.DispatchedPayloads[0].Title.Should().Be("Daily Study Focus");
 
         _mockWebPushService.DispatchedPayloads.Clear();
 

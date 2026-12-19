@@ -752,7 +752,7 @@ function navigateToActiveSlice() {
                 <!-- Timeline Milestone Node Bead on Spine -->
                 <div
                   :class="[
-                    'absolute -left-6 sm:-left-10 top-5 -translate-x-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all z-10 select-none',
+                    'absolute -left-6 sm:-left-10 top-5 -translate-x-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all z-10 select-none',
                     chapter.isCompleted
                       ? 'bg-brand-600 text-white ring-4 ring-slate-50 dark:ring-canvas shadow-sm'
                       : chapter.isActive

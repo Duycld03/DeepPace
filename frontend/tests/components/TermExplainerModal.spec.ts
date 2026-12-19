@@ -156,7 +156,7 @@ describe("TermExplainerModal.vue", () => {
 
     // Instant cache badge
     const badge = wrapper.find(".bg-amber-500\\/15");
-    expect(badge.text()).toBe("⚡ Instant Cache");
+    expect(badge.text()).toBe("Instant Cache");
 
     // Powered by Google Gemini footer
     const footerSpan = wrapper.find(".border-t span.font-medium");
@@ -173,7 +173,7 @@ describe("TermExplainerModal.vue", () => {
 
     // Instant cache badge
     const badge = wrapper.find(".bg-amber-500\\/15");
-    expect(badge.text()).toBe("⚡ Bộ nhớ tức thì");
+    expect(badge.text()).toBe("Bộ nhớ tức thì");
 
     // Powered by Google Gemini footer
     const footerSpan = wrapper.find(".border-t span.font-medium");
@@ -191,7 +191,7 @@ describe("TermExplainerModal.vue", () => {
     const wrapper = createWrapper({}, "vi");
     await nextTick();
     // Before promise resolves, loading should be displayed
-    const loadingText = wrapper.find(".animate-ping + span");
+    const loadingText = wrapper.find(".animate-spin + span");
     expect(loadingText.text()).toBe("Đang phân tích thuật ngữ với Google Gemini...");
 
     resolve({
@@ -201,7 +201,7 @@ describe("TermExplainerModal.vue", () => {
     });
     await flushPromises();
 
-    expect(wrapper.find(".animate-ping").exists()).toBe(false);
+    expect(wrapper.find(".animate-spin").exists()).toBe(false);
   });
 
   it("handles copy button interaction and switches to copied state", async () => {

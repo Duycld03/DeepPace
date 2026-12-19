@@ -337,21 +337,21 @@ onMounted(() => {
               <!-- Status Badge -->
               <span
                 v-if="isDrillPassed"
-                class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap flex items-center gap-1 shrink-0"
+                class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap flex items-center gap-1 shrink-0"
               >
                 <CheckCircle2 class="w-3 h-3" :stroke-width="1.5" />
                 <span>{{ $t('dashboard.status_completed') }}: {{ drillScore }}/10</span>
               </span>
               <span
                 v-else-if="isDrillFailed"
-                class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 whitespace-nowrap flex items-center gap-1 shrink-0"
+                class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 whitespace-nowrap flex items-center gap-1 shrink-0"
               >
                 <AlertCircle class="w-3 h-3 text-rose-500" :stroke-width="1.5" />
                 <span>{{ $t('dashboard.status_needs_review') }}: 0/10</span>
               </span>
               <span
                 v-else
-                class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap shrink-0"
+                class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap shrink-0"
               >
                 +10 {{ $t('dashboard.points_reward') }}
               </span>
@@ -366,7 +366,7 @@ onMounted(() => {
           </div>
 
           <div class="pt-3 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 mt-3">
-            <span class="text-[11px] text-slate-400 truncate">
+            <span class="text-xs text-slate-400 truncate">
               1 {{ $t('dashboard.itinerary_scenario') }} • 3 min
             </span>
             <button
@@ -386,7 +386,7 @@ onMounted(() => {
               <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">
                 {{ $t('dashboard.senior_dilemma_label') }}
               </span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20 whitespace-nowrap shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20 whitespace-nowrap shrink-0">
                 {{ targetRole }}
               </span>
             </div>
@@ -400,7 +400,7 @@ onMounted(() => {
           </div>
 
           <div class="pt-3 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 mt-3">
-            <span class="text-[11px] text-slate-400 truncate">
+            <span class="text-xs text-slate-400 truncate">
               {{ $t('dashboard.scenario_subtitle') }}
             </span>
             <button
@@ -444,7 +444,7 @@ onMounted(() => {
               :style="{ width: `${Math.min(100, Math.max(14, streak * 14))}%` }"
             />
           </div>
-          <div class="flex items-center justify-between gap-2 sm:gap-3 text-[11px] text-slate-400 font-medium">
+          <div class="flex items-center justify-between gap-2 sm:gap-3 text-xs text-slate-400 font-medium">
             <span class="whitespace-nowrap shrink-0">{{ freezeCredits }}/2 {{ $t('dashboard.freezes') }}</span>
             <span class="text-amber-500 font-semibold whitespace-nowrap shrink-0">{{ dailyGoalMinutes }}m {{ $t('dashboard.daily_goal') }}</span>
           </div>
@@ -458,31 +458,31 @@ onMounted(() => {
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
               {{ $t('dashboard.knowledge_radar') }}
             </span>
-            <span class="text-[11px] font-mono text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-full">
+            <span class="text-xs font-mono text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
               {{ reviewStats.mastered }}/{{ reviewStats.total }} SM-2
             </span>
           </div>
 
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            {{ totalNodes }} {{ $t('dashboard.connected_nodes') }} • {{ totalEdges }} {{ $t('dashboard.active_relations') }} • {{ learnedChunksCount }} {{ $t('dashboard.stat_learned_chunks') }}
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            {{ learnedChunksCount }} {{ $t('dashboard.stat_learned_chunks') }}
           </p>
 
           <div class="grid grid-cols-2 gap-2 pt-1 text-center">
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
               <span class="block text-base font-black text-slate-900 dark:text-white tabular-nums">{{ totalNodes }}</span>
-              <span class="text-[10px] text-slate-500 uppercase tracking-tight block truncate">{{ $t('dashboard.connected_nodes') }}</span>
+              <span class="text-xs text-slate-500 block truncate">{{ $t('dashboard.connected_nodes') }}</span>
             </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
               <span class="block text-base font-black text-slate-900 dark:text-white tabular-nums">{{ totalEdges }}</span>
-              <span class="text-[10px] text-slate-500 uppercase tracking-tight block truncate">{{ $t('dashboard.active_relations') }}</span>
+              <span class="text-xs text-slate-500 block truncate">{{ $t('dashboard.active_relations') }}</span>
             </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
               <span class="block text-base font-black text-slate-900 dark:text-white tabular-nums">{{ reviewStats.due }}</span>
-              <span class="text-[10px] text-slate-500 uppercase tracking-tight block truncate">{{ $t('dashboard.stat_cards_due') }}</span>
+              <span class="text-xs text-slate-500 block truncate">{{ $t('dashboard.stat_cards_due') }}</span>
             </div>
-            <div class="p-2 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-canvas-subtle border border-slate-200/60 dark:border-white/[0.06]">
               <span class="block text-base font-black text-slate-900 dark:text-white tabular-nums">{{ reviewStats.mastered }}</span>
-              <span class="text-[10px] text-slate-500 uppercase tracking-tight block truncate">{{ $t('dashboard.stat_mastered_cards') }}</span>
+              <span class="text-xs text-slate-500 block truncate">{{ $t('dashboard.stat_mastered_cards') }}</span>
             </div>
           </div>
         </div>

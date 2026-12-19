@@ -654,7 +654,7 @@ async function handleSaveEditBook() {
             >
               <div class="flex flex-col flex-1 space-y-2">
                 <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20 whitespace-nowrap shrink-0">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20 whitespace-nowrap shrink-0">
                     {{ getCategoryLabel(book.category) }}
                   </span>
                   <span class="text-xs text-slate-400 font-mono flex items-center gap-1">
@@ -693,17 +693,15 @@ async function handleSaveEditBook() {
                   <!-- Progress Bar Row -->
                   <div class="space-y-1 pt-1">
                     <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400 text-[11px]">
+                      <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400 text-xs">
                         <template v-if="book.status === 'Processing' || book.status === 1">
-                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           {{ $t('library.status_processing') }}
                         </template>
                         <template v-else-if="bookmarks[book.id]">
-                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           {{ (bookmarks[book.id] ?? 0) >= book.totalChunks ? $t('library.status_completed') : $t('library.status_in_progress') }}
                         </template>
                       </span>
-                      <span class="font-mono text-[11px]">
+                      <span class="font-mono text-xs">
                         {{ bookmarks[book.id] ? $t('library.slice_progress', { current: bookmarks[book.id], total: book.totalChunks, percent: Math.round(((bookmarks[book.id] ?? 0) / (book.totalChunks || 1)) * 100) }) : $t('library.slices_total', { count: book.totalChunks }) }}
                       </span>
                     </div>
@@ -719,7 +717,7 @@ async function handleSaveEditBook() {
 
               <div class="pt-2.5 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-[11px] text-slate-400 font-mono truncate max-w-[80px]">
+                  <span class="text-xs text-slate-400 font-mono truncate max-w-[80px]">
                     {{ book.sourceType === 2 ? 'PDF' : book.sourceType === 3 ? 'Web Doc' : 'Markdown' }}
                   </span>
                   <button

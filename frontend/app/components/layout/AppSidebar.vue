@@ -9,7 +9,7 @@ const { navGroups, isLinkActive } = useNavigationMenu()
     <nav class="space-y-4">
       <div v-for="group in navGroups" :key="group.titleKey" class="space-y-0.5">
         <!-- Category Section Header -->
-        <div class="px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div class="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {{ $t(group.titleKey) }}
         </div>
 

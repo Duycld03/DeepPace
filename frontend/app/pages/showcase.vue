@@ -86,7 +86,7 @@ function onToolbarAction(action: string) {
             <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
               {{ $t('showcase.title') }}
             </h1>
-            <span class="rounded-md bg-brand-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-600 dark:text-brand-300">
+            <span class="rounded-md bg-brand-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-brand-600 dark:text-brand-300">
               {{ $t('showcase.version_badge') }}
             </span>
           </div>

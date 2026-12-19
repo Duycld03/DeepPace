@@ -118,7 +118,7 @@ const retentionPercentage = computed(() => {
           <span class="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-none tabular-nums">
             {{ retentionPercentage }}%
           </span>
-          <span class="text-[9px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5">
             {{ $t('dashboard.retention') }}
           </span>
         </div>

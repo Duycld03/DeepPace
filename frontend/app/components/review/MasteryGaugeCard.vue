@@ -69,12 +69,12 @@ const tierInfo = computed(() => {
           <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
             {{ $t('review.mastery_rate') }}
           </h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ $t('review.mastery_desc') }}
           </p>
         </div>
       </div>
-      <span :class="['px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0', tierInfo.badgeClass]">
+      <span :class="['px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap shrink-0', tierInfo.badgeClass]">
         {{ $t(tierInfo.labelKey) }}
       </span>
     </div>
@@ -104,7 +104,7 @@ const tierInfo = computed(() => {
         </svg>
         <div class="absolute bottom-0 text-center">
           <span class="text-xl font-black text-slate-900 dark:text-white leading-none tabular-nums">{{ masteryRate }}%</span>
-          <span class="block text-[10px] text-slate-400 font-medium">{{ $t('review.mastery_label') }}</span>
+          <span class="block text-xs text-slate-400 font-medium">{{ $t('review.mastery_label') }}</span>
         </div>
       </div>
 

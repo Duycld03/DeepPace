@@ -4,8 +4,7 @@ import {
   HelpCircle,
   ChevronDown,
   ChevronUp,
-  Layers,
-  Sparkles
+  Layers
 } from 'lucide-vue-next'
 import { useKnowledgeGraphStore } from '~/stores/useKnowledgeGraphStore'
 import { NODE_TYPE_COLOR, SM2_STATUS_COLOR, getCategoryPalette } from '~/utils/graphVisualTokens'
@@ -157,7 +156,7 @@ const masteryItems: LegendItem[] = [
 
       <!-- Entity Types Key -->
       <div class="space-y-1.5">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {{ $t('graph.legend.entities') }}
         </div>
         <div class="flex flex-col gap-1">
@@ -178,13 +177,13 @@ const masteryItems: LegendItem[] = [
             <span class="text-xs font-medium">{{ $t(item.labelKey) }}</span>
             <span
               v-if="store.stats?.nodeTypeCounts?.[item.type] !== undefined"
-              class="ml-auto font-mono-telemetry tabular-nums text-[10px] text-slate-400 dark:text-slate-500"
+              class="ml-auto font-mono-telemetry tabular-nums text-xs text-slate-400 dark:text-slate-500"
             >{{ store.stats?.nodeTypeCounts?.[item.type] }}</span>
           </div>
         </div>
       </div>
       <div v-if="categoryItems.length" class="space-y-1.5 pt-1.5 border-t border-slate-100 dark:border-white/[0.06]">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{{ $t('graph.filters.pillars') }}</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{{ $t('graph.filters.pillars') }}</div>
         <div v-for="category in categoryItems" :key="category.id" :data-testid="`legend-category-${category.id}`" class="flex items-center gap-2.5 px-2 py-1">
           <span data-category-color class="w-3 h-3 rounded-full shrink-0 border-2" :style="{ backgroundColor: category.color.fill, borderColor: category.color.border }" />
           <span>{{ category.label }}<span v-if="!category.isActive"> ({{ $t('categories.inactive') }})</span></span>
@@ -192,9 +191,8 @@ const masteryItems: LegendItem[] = [
       </div>
       <!-- Flashcard Mastery Status Key -->
       <div class="space-y-1.5 pt-1.5 border-t border-slate-100 dark:border-white/[0.06]">
-        <div class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          <Sparkles class="w-3 h-3 text-amber-500 shrink-0" :stroke-width="1.5" />
-          <span>{{ $t('graph.legend.sm2Status') }}</span>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          {{ $t('graph.legend.sm2Status') }}
         </div>
         <div class="flex flex-col gap-1">
           <div
@@ -216,9 +214,9 @@ const masteryItems: LegendItem[] = [
         </div>
       </div>
       <!-- Footer: isolate hint & keyboard shortcut -->
-      <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-white/[0.06] text-[10px] text-slate-400 dark:text-slate-500">
+      <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-white/[0.06] text-xs text-slate-400 dark:text-slate-500">
         <span class="whitespace-nowrap">{{ $t('graph.legend.isolateHint') }}</span>
-        <kbd class="px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] font-mono-telemetry text-[9px] shrink-0">L</kbd>
+        <kbd class="px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] font-mono-telemetry text-xs shrink-0">L</kbd>
       </div>
     </div>
   </div>

@@ -230,7 +230,7 @@ const totalPages = computed(() => Math.ceil(store.totalCount / store.pageSize) |
                     {{ evt.targetType }}: {{ evt.targetId }}
                   </span>
                   <span
-                    class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                    class="rounded-full px-2 py-0.5 text-xs font-semibold"
                     :class="{
                       'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400': evt.outcome === 'Succeeded',
                       'bg-blue-500/10 text-blue-600 dark:text-blue-400': evt.outcome === 'Accepted',

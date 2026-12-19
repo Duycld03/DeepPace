@@ -120,7 +120,7 @@ function getBarHeightPercent(count: number): number {
           <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
             {{ $t('review.forecast_title') }}
           </h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             {{ $t('review.forecast_desc_7d') }}
           </p>
         </div>
@@ -139,7 +139,7 @@ function getBarHeightPercent(count: number): number {
       >
         <!-- Floating Tooltip on Hover -->
         <div
-          class="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 shadow-md z-30"
+          class="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 shadow-md z-30"
         >
           <span class="tabular-nums">{{ $t('review.forecast_cards_count', { count: day.count }) }}</span>
           <template v-if="day.isToday"> ({{ $t('review.today_badge') }})</template>
@@ -161,7 +161,7 @@ function getBarHeightPercent(count: number): number {
         <!-- Day Label -->
         <span
           :class="[
-            'text-[10px] font-mono transition-colors',
+            'text-xs font-mono transition-colors',
             day.isToday
               ? 'font-bold text-brand-600 dark:text-brand-400'
               : 'text-slate-400 dark:text-slate-500'

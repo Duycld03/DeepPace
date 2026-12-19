@@ -252,7 +252,7 @@ onUnmounted(() => {
                   title="Smaller Font"
                 >
                   <span class="text-xs font-bold">A</span>
-                  <span class="text-[10px] font-mono">−</span>
+                  <span class="text-xs font-mono">−</span>
                 </button>
                 <div class="flex items-center gap-1.5 px-2">
                   <span
@@ -274,7 +274,7 @@ onUnmounted(() => {
                   title="Larger Font"
                 >
                   <span class="text-sm font-black">A</span>
-                  <span class="text-[10px] font-mono">+</span>
+                  <span class="text-xs font-mono">+</span>
                 </button>
               </div>
             </div>

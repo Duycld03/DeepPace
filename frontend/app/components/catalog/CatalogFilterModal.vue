@@ -243,7 +243,7 @@ function handleBackdropClick(e: MouseEvent) {
               <span>{{ $t('review.apply_filters') }}</span>
               <span
                 v-if="pendingFilterCount > 0"
-                class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20 text-white"
+                class="px-1.5 py-0.2 rounded-full text-xs font-bold bg-white/20 text-white"
               >
                 {{ pendingFilterCount }}
               </span>

@@ -139,7 +139,7 @@ function getTooltipHtml(node: GraphNode): string {
   const type = escapeHtml((node.type || 'Node').toUpperCase())
   const catDesc = (node.categoryId ? categoryStore.getCategoryById(node.categoryId) : undefined) ?? node.category
   const category = escapeHtml(catDesc ? categoryStore.getCategoryName(catDesc, locale.value) : '')
-  const inactiveBadge = catDesc && !catDesc.isActive ? ` <span style="font-size: 10px; color: #f59e0b; font-weight: 700;">(${escapeHtml(t('categories.inactive'))})</span>` : ''
+  const inactiveBadge = catDesc && !catDesc.isActive ? ` <span style="font-size: 12px; color: #f59e0b; font-weight: 700;">(${escapeHtml(t('categories.inactive'))})</span>` : ''
   const bg = dark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)'
   const clr = dark ? '#f8fafc' : '#0f172a'
   const subClr = dark ? '#94a3b8' : '#64748b'
@@ -147,18 +147,18 @@ function getTooltipHtml(node: GraphNode): string {
 
   let extra = ''
   if (node.type === 'card') {
-    extra = `<div style="font-size: 11px; margin-top: 4px; color: #a78bfa;">Interval: ${node.intervalDays ?? 1}d • EF: ${(node.easeFactor ?? 2.5).toFixed(2)}</div>`
+    extra = `<div style="font-size: 12px; margin-top: 4px; color: #a78bfa;">Interval: ${node.intervalDays ?? 1}d • EF: ${(node.easeFactor ?? 2.5).toFixed(2)}</div>`
   } else if (node.type === 'chunk' && node.subtitle) {
-    extra = `<div style="font-size: 11px; margin-top: 4px; color: #38bdf8;">${escapeHtml(node.subtitle)}</div>`
+    extra = `<div style="font-size: 12px; margin-top: 4px; color: #38bdf8;">${escapeHtml(node.subtitle)}</div>`
   } else if (node.type === 'highlight' && node.tags?.length) {
-    extra = `<div style="font-size: 11px; margin-top: 4px; color: #38bdf8;">Tags: ${escapeHtml(node.tags.slice(0, 3).join(', '))}</div>`
+    extra = `<div style="font-size: 12px; margin-top: 4px; color: #38bdf8;">Tags: ${escapeHtml(node.tags.slice(0, 3).join(', '))}</div>`
   }
 
   return `
     <div style="background: ${bg}; color: ${clr}; border: 1px solid ${border}; border-radius: 12px; padding: 10px 14px; font-family: ui-sans-serif, system-ui, sans-serif; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); max-width: 260px; pointer-events: none;">
       <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-        <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 2px 6px; border-radius: 6px;">${type}</span>
-        <span style="font-size: 11px; color: ${subClr};">${category}${inactiveBadge}</span>
+        <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 2px 6px; border-radius: 6px;">${type}</span>
+        <span style="font-size: 12px; color: ${subClr};">${category}${inactiveBadge}</span>
       </div>
       <div style="font-size: 13px; font-weight: 700; line-height: 1.3;">${escapeHtml(store.getNodeLabel(node, locale.value))}</div>
       ${extra}

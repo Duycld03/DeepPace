@@ -43,7 +43,7 @@ const isExternalUrl = computed(() => {
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 whitespace-nowrap shrink-0">
               {{ categoryLabel }}
             </span>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] shrink-0">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold tracking-wider bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] shrink-0">
               {{ (document.language || 'en').toUpperCase() }}
             </span>
           </div>
@@ -104,12 +104,12 @@ const isExternalUrl = computed(() => {
               class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.04] text-slate-700 dark:text-slate-300"
             >
               <div class="flex items-center gap-2 min-w-0 pr-2">
-                <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-white/[0.1] text-slate-700 dark:text-slate-300 flex items-center justify-center text-[10px] font-bold shrink-0">
+                <span class="w-5 h-5 rounded-full bg-slate-200 dark:bg-white/[0.1] text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">
                   {{ item.sliceOrder }}
                 </span>
                 <span class="truncate font-medium">{{ item.chapterTitle || `Slice ${item.sliceOrder}` }}</span>
               </div>
-              <span v-if="item.estimatedReadMinutes" class="text-[11px] text-slate-400 shrink-0">
+              <span v-if="item.estimatedReadMinutes" class="text-xs text-slate-400 shrink-0">
                 ~{{ item.estimatedReadMinutes }}m
               </span>
             </div>

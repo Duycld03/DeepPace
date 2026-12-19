@@ -977,7 +977,7 @@ async function handleHighlightAndNote() {
           class="w-72 sm:w-80 max-w-[calc(100vw-2rem)] p-3 bg-slate-950/95 dark:bg-canvas-elevated/95 backdrop-blur-xl rounded-2xl border border-slate-700/60 dark:border-white/[0.12] text-left flex flex-col gap-2.5 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150"
         >
           <!-- Quote preview -->
-          <div class="text-[11px] text-slate-300 dark:text-slate-300 italic line-clamp-2 border-l-2 border-brand-500/60 pl-2.5 py-0.5">
+          <div class="text-xs text-slate-300 dark:text-slate-300 italic line-clamp-2 border-l-2 border-brand-500/60 pl-2.5 py-0.5">
             "{{ floatingToolbar.selectedText }}"
           </div>
 

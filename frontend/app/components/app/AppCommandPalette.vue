@@ -258,7 +258,7 @@ onUnmounted(() => {
           >
             <X class="w-4 h-4" :stroke-width="1.5" />
           </button>
-          <kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-200/80 dark:bg-white/10 border border-slate-300 dark:border-white/[0.08]">
+          <kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-xs font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-200/80 dark:bg-white/10 border border-slate-300 dark:border-white/[0.08]">
             ESC
           </kbd>
         </div>
@@ -314,21 +314,20 @@ onUnmounted(() => {
         <div class="px-4 py-2.5 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-canvas-subtle/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 select-none">
           <div class="flex items-center gap-4">
             <span class="inline-flex items-center gap-1">
-              <kbd class="px-1.5 py-0.5 rounded font-mono bg-slate-200 dark:bg-white/10 text-[10px]">↑↓</kbd>
+              <kbd class="px-1.5 py-0.5 rounded font-mono bg-slate-200 dark:bg-white/10 text-xs">↑↓</kbd>
               {{ $t('command_palette.hint_navigate') }}
             </span>
             <span class="inline-flex items-center gap-1">
-              <kbd class="px-1.5 py-0.5 rounded font-mono bg-slate-200 dark:bg-white/10 text-[10px]">↵</kbd>
+              <kbd class="px-1.5 py-0.5 rounded font-mono bg-slate-200 dark:bg-white/10 text-xs">↵</kbd>
               {{ $t('command_palette.hint_select') }}
             </span>
             <span class="inline-flex items-center gap-1">
-              <kbd class="px-1.5 py-0.5 rounded font-mono bg-slate-200 dark:bg-white/10 text-[10px]">ESC</kbd>
+              <kbd class="px-1.5 py-0.5 rounded font-mono bg-slate-200 dark:bg-white/10 text-xs">ESC</kbd>
               {{ $t('command_palette.hint_close') }}
             </span>
           </div>
 
-          <div class="flex items-center gap-1.5 font-semibold text-brand-500">
-            <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+          <div class="font-semibold text-brand-500">
             DeepPace Studio
           </div>
         </div>

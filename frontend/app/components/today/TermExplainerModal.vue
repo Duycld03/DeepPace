@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useTimeoutFn } from "@vueuse/core";
-import { Sparkles, X, Check, Copy, AlertCircle, RotateCcw } from "lucide-vue-next";
+import { Sparkles, X, Check, Copy, AlertCircle, RotateCcw, Zap, Loader2 } from "lucide-vue-next";
 
 const props = withDefaults(
   defineProps<{
@@ -105,9 +105,10 @@ async function copyText() {
               </span>
               <span
                 v-if="isFromCache"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shadow-xs whitespace-nowrap shrink-0"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap shrink-0"
               >
-                ⚡ {{ $t('reader.instant_cache') }}
+                <Zap class="w-3 h-3 shrink-0" :stroke-width="1.75" />
+                {{ $t('reader.instant_cache') }}
               </span>
             </div>
             <h3
@@ -134,7 +135,7 @@ async function copyText() {
           v-if="isLoading"
           class="flex items-center gap-3 py-8 justify-center text-slate-500 dark:text-slate-400 text-sm"
         >
-          <span class="w-3 h-3 rounded-full bg-brand-500 animate-ping"></span>
+          <Loader2 class="w-4 h-4 text-brand-500 animate-spin shrink-0" :stroke-width="1.75" />
           <span>{{ $t('reader.term_explainer_loading') }}</span>
         </div>
 

@@ -106,8 +106,8 @@ public class DailyPushNotificationWorker : BackgroundService
                 if (!studiedToday && !recentlyDispatched)
                 {
                     payloadToDispatch = new PushNotificationPayload(
-                        "Daily Study Focus 📚",
-                        "Your daily architectural slice and scenario drill are ready!",
+                        "Daily Study Focus",
+                        "Your daily architectural slice and scenario drill are ready.",
                         "/today",
                         "deeppace-study"
                     );
@@ -129,8 +129,8 @@ public class DailyPushNotificationWorker : BackgroundService
                 if (streakCount > 0 && !studiedToday && !recentlyDispatched)
                 {
                     payloadToDispatch = new PushNotificationPayload(
-                        "Keep Your Streak Alive! 🔥",
-                        $"You're on a {streakCount}-day streak. Complete today's drill before midnight to keep it going!",
+                        "Keep Your Streak Alive",
+                        $"You're on a {streakCount}-day streak. Complete today's drill before midnight to keep it going.",
                         "/today",
                         "deeppace-streak"
                     );

@@ -91,14 +91,14 @@ const sourceLabel = computed(() => {
       <div class="flex items-center justify-between gap-2">
         <span
           :class="[
-            'px-2 py-0.5 rounded text-[10px] font-mono font-bold whitespace-nowrap shrink-0 border',
+            'px-2 py-0.5 rounded text-xs font-mono font-bold whitespace-nowrap shrink-0 border',
             urgencyBadge.classes
           ]"
         >
           {{ urgencyBadge.label }}
         </span>
 
-        <span class="text-[11px] font-mono text-slate-400">
+        <span class="text-xs font-mono text-slate-400">
           {{ $t('review.card_ef_interval', { ef: (card.easeFactor ?? 2.5).toFixed(2), interval: card.intervalDays ?? 1 }) }}
         </span>
 
@@ -143,7 +143,7 @@ const sourceLabel = computed(() => {
 
     <!-- Footer row -->
     <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/[0.06] text-xs">
-      <span class="text-slate-400 text-[11px] truncate max-w-[180px]">
+      <span class="text-slate-400 text-xs truncate max-w-[180px]">
         {{ $t('review.card_source', { source: sourceLabel }) }}
       </span>
       <button

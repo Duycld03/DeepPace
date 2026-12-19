@@ -56,7 +56,8 @@ import {
   AlertCircle,
   Swords,
   Key,
-  Clock
+  Clock,
+  SlidersHorizontal
 } from 'lucide-vue-next'
 import { useReviewStore } from '~/stores/useReviewStore'
 import { useInterviewQuizStore } from '~/stores/useInterviewQuizStore'
@@ -597,7 +598,7 @@ defineExpose({
               : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           ]"
         >
-          <Sparkles class="w-4 h-4" :stroke-width="1.5" />
+          <SlidersHorizontal class="w-4 h-4" :stroke-width="1.5" />
           {{ $t('quiz.tab_generate') }}
         </button>
 
@@ -680,12 +681,12 @@ defineExpose({
               :aria-label="$t('categories.selectCategory')"
               required
               :invalid="!!selectedCategoryId && !categoryStore.getCategoryById(selectedCategoryId)?.isActive"
-              :describedby="!canGenerate ? 'quiz-category-help' : undefined"
+              :describedby="categoryStore.error || !categoryStore.activeCategories.length ? 'quiz-category-help' : undefined"
               :disabled="categoryStore.isLoading || !!categoryStore.error"
               data-testid="quiz-category-select"
               @update:model-value="selectedCategoryId = String($event)"
             />
-            <p v-if="!canGenerate" id="quiz-category-help" role="status" class="text-sm">{{ categoryMessage }}</p>
+            <p v-if="categoryStore.error || !categoryStore.activeCategories.length" id="quiz-category-help" role="status" class="text-sm text-amber-600 dark:text-amber-400">{{ categoryMessage }}</p>
             <button v-if="categoryStore.error || !categoryStore.activeCategories.length" type="button" class="text-sm underline" @click="categoryStore.fetchCategories(true)">{{ $t('categories.retry') }}</button>
           </div>
           <div v-else class="space-y-2 text-sm sm:text-base">
@@ -807,12 +808,8 @@ defineExpose({
                     : 'border-slate-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/[0.15]'
                 ]"
               >
-                <div class="flex items-center justify-between mb-1.5 gap-2">
-                  <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">{{ $t(`quiz.${lvl.key}`) }}</span>
-                  <span
-                    v-if="selectedLevel === lvl.id"
-                    class="w-2 h-2 rounded-full bg-brand-500 shrink-0"
-                  ></span>
+                <div class="mb-1.5">
+                  <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate block">{{ $t(`quiz.${lvl.key}`) }}</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
                   {{ lvl.desc }}
@@ -940,7 +937,7 @@ defineExpose({
           <!-- Action Row / Submit Button -->
           <div v-if="!quizStore.isCurrentAnswered" class="pt-2 flex items-center justify-between">
             <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-              Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 font-mono text-[10px] font-bold">Enter</kbd> to submit
+              Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 font-mono text-xs font-bold">Enter</kbd> to submit
             </span>
             <button
               data-testid="submit-answer-btn"
@@ -1029,7 +1026,7 @@ defineExpose({
               ></div>
             </div>
 
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <div class="flex items-center justify-between text-xs text-slate-400">
               <span>{{ quizStore.currentIndex + 1 }} of {{ quizStore.questions.length }} answered</span>
               <span class="font-mono">{{ quizStore.progressPercentage }}% complete</span>
             </div>
@@ -1038,12 +1035,12 @@ defineExpose({
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.04]">
               <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                 <Clock class="w-3.5 h-3.5 text-brand-500 shrink-0" />
-                <span class="text-[11px] text-slate-400">Time:</span>
+                <span class="text-xs text-slate-400">Time:</span>
                 <span class="font-mono font-bold text-slate-700 dark:text-slate-300">{{ formatSessionTime(sessionSeconds) }}</span>
               </div>
               <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                 <Flame class="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span class="text-[11px] text-slate-400">Streak:</span>
+                <span class="text-xs text-slate-400">Streak:</span>
                 <span class="font-mono font-bold text-slate-700 dark:text-slate-300">{{ profileStore.stats?.currentStreak ?? 0 }}d</span>
               </div>
             </div>
@@ -1056,7 +1053,7 @@ defineExpose({
                 <BarChart3 class="w-3.5 h-3.5 text-brand-500" />
                 <span>Question Map</span>
               </span>
-              <span class="text-[11px] font-mono text-slate-400">
+              <span class="text-xs font-mono text-slate-400">
                 {{ Object.keys(quizStore.submissions).length }}/{{ quizStore.questions.length }} Answered
               </span>
             </div>
@@ -1092,15 +1089,15 @@ defineExpose({
             <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
               <div class="flex items-center justify-between">
                 <span>Select Options</span>
-                <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">1-4 / A-D</span>
+                <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">1-4 / A-D</span>
               </div>
               <div class="flex items-center justify-between">
                 <span>Submit Choice</span>
-                <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">Enter</span>
+                <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">Enter</span>
               </div>
               <div class="flex items-center justify-between">
                 <span>Next Question</span>
-                <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">Space</span>
+                <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08]">Space</span>
               </div>
             </div>
           </div>
@@ -1337,7 +1334,7 @@ defineExpose({
             <!-- Readiness Badge -->
             <span
               :class="[
-                'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0',
+                'px-2.5 py-1 rounded-full text-xs font-bold border transition-colors whitespace-nowrap shrink-0',
                 readinessInfo.badgeClass
               ]"
             >
@@ -1393,7 +1390,7 @@ defineExpose({
             <!-- Dynamic Proficiency Tier Badge -->
             <span
               :class="[
-                'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0',
+                'px-2.5 py-1 rounded-full text-xs font-bold border transition-colors whitespace-nowrap shrink-0',
                 masteryTierInfo.badgeClass
               ]"
             >
@@ -1521,7 +1518,7 @@ defineExpose({
                 <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
                   {{ topic.topic }}
                 </p>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                <p class="text-xs text-slate-400 dark:text-slate-500">
                   {{ topic.answeredCount }} {{ $t('quiz.stats_total').toLowerCase() }} • {{ topic.masteredCount }} {{ $t('quiz.stats_mastered').toLowerCase() }}
                 </p>
               </div>

@@ -232,7 +232,7 @@ export function useMarkdownRenderer() {
               <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
-              <span class="ml-2.5 font-mono uppercase tracking-widest text-[11px] sm:text-xs text-brand-600 dark:text-brand-400 font-bold">${langDisplay}</span>
+              <span class="ml-2.5 font-mono uppercase tracking-wider text-xs text-brand-600 dark:text-brand-400 font-bold">${langDisplay}</span>
             </div>
             <button
               type="button"

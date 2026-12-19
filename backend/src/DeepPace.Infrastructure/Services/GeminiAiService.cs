@@ -202,7 +202,7 @@ Do not invent measurements or sources.";
             var problemSnippet = root.TryGetProperty("problemSnippet", out var p) ? p.GetString() ?? "" : "";
             var solutionSnippet = root.TryGetProperty("solutionSnippet", out var sol) ? sol.GetString() ?? "" : "";
             var underTheHood = root.TryGetProperty("underTheHoodMarkdown", out var u) ? u.GetString() ?? "" : "";
-            var benchmarkStats = root.TryGetProperty("benchmarkStats", out var b) ? b.GetString() ?? "⚡ Optimized" : "⚡ Optimized";
+            var benchmarkStats = root.TryGetProperty("benchmarkStats", out var b) ? b.GetString() ?? "Optimized" : "Optimized";
             var sourceUrl = root.TryGetProperty("sourceUrl", out var src) ? src.GetString() : null;
 
             var slug = GenerateSlug(title);

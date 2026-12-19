@@ -240,7 +240,7 @@ watch(locale, (newLocale) => {
                     </span>
                     <span
                       v-if="b.isActive"
-                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white whitespace-nowrap shrink-0"
+                      class="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-600 text-white whitespace-nowrap shrink-0"
                     >
                       {{ $t("pacer.active_badge") }}
                     </span>
@@ -297,7 +297,7 @@ watch(locale, (newLocale) => {
       <!-- Right: Pace badge, slice switcher, and copilot dock toggle -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Duration badge -->
-        <div class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-canvas-elevated border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+        <div class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-canvas-elevated border border-slate-200/80 dark:border-white/[0.08] text-xs font-semibold text-slate-600 dark:text-slate-300">
           <Clock class="w-3 h-3 text-brand-400" />
           <span>{{ focusStore.data?.documentChunk?.estimatedReadMinutes || 4 }}m</span>
         </div>
@@ -481,7 +481,7 @@ watch(locale, (newLocale) => {
             <div class="flex items-center gap-2 min-w-0">
               <span
                 :class="[
-                  'w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono shrink-0',
+                  'w-5 h-5 rounded-md flex items-center justify-center text-xs font-mono shrink-0',
                   chunk.chunkOrder < (focusStore.data?.pacer?.currentChunkOrder || 1)
                     ? 'bg-emerald-500/10 text-emerald-400'
                     : chunk.chunkOrder === focusStore.data?.pacer?.currentChunkOrder
@@ -495,7 +495,7 @@ watch(locale, (newLocale) => {
               <span class="truncate">{{ chunk.chapterTitle }}</span>
             </div>
 
-            <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono shrink-0">
+            <span class="text-xs text-slate-400 dark:text-slate-500 font-mono shrink-0">
               {{ chunk.estimatedReadMinutes || 4 }}m
             </span>
           </button>

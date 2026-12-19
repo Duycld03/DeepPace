@@ -46,7 +46,7 @@ const rows = computed(() =>
         <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
           {{ $t('review.source_title') }}
         </h3>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           {{ $t('review.source_desc') }}
         </p>
       </div>
@@ -62,7 +62,7 @@ const rows = computed(() =>
           <span class="flex items-center gap-2 whitespace-nowrap shrink-0 text-slate-500 dark:text-slate-400">
             <span class="tabular-nums">{{ row.mastered }}/{{ row.total }}</span>
             <span
-              class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 tabular-nums"
+              class="px-1.5 py-0.5 rounded-md text-xs font-mono font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 tabular-nums"
             >
               {{ $t('review.source_ease') }} {{ row.averageEaseFactor.toFixed(2) }}
             </span>

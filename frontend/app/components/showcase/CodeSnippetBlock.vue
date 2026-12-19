@@ -39,7 +39,7 @@ async function copy() {
 
 <template>
   <div
-    class="overflow-hidden rounded-xl border border-slate-200/80 bg-[#0d0d12] dark:border-white/[0.08]"
+    class="overflow-hidden rounded-xl border border-slate-200/80 bg-canvas-subtle dark:border-white/[0.08]"
   >
     <!-- Header bar -->
     <div
@@ -54,7 +54,7 @@ async function copy() {
         >
         <span
           v-else
-          class="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-400"
+          class="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs font-medium text-slate-400"
           >{{ language }}</span
         >
       </div>

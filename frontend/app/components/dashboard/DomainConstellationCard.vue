@@ -124,7 +124,7 @@ const chunkCount = computed(() => {
         <div class="text-sm sm:text-base font-black text-slate-800 dark:text-white tabular-nums">
           {{ displayNodeCount }}
         </div>
-        <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+        <div class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
           {{ $t('dashboard.connected_nodes') || 'Nodes' }}
         </div>
       </div>
@@ -133,7 +133,7 @@ const chunkCount = computed(() => {
         <div class="text-sm sm:text-base font-black text-slate-800 dark:text-white tabular-nums">
           {{ displayEdgeCount }}
         </div>
-        <div class="text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+        <div class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
           {{ $t('dashboard.active_relations') || 'Relations' }}
         </div>
       </div>

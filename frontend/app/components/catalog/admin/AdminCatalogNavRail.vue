@@ -136,7 +136,7 @@ function getStatusLabel(status: string) {
       >
         <div class="flex items-center justify-between gap-1.5">
           <span :class="[
-            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap shrink-0',
+            'px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider border whitespace-nowrap shrink-0',
             doc.visibility === 'Published'
               ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
               : doc.visibility === 'Hidden'
@@ -146,7 +146,7 @@ function getStatusLabel(status: string) {
             {{ getVisibilityLabel(doc.visibility) }}
           </span>
 
-          <span class="text-[10px] font-mono font-semibold text-slate-400 whitespace-nowrap shrink-0">
+          <span class="text-xs font-mono font-semibold text-slate-400 whitespace-nowrap shrink-0">
             {{ $t('admin_catalog.filters.revision_short', { rev: doc.revision }) }}
           </span>
         </div>
@@ -155,12 +155,8 @@ function getStatusLabel(status: string) {
           {{ doc.title }}
         </h4>
 
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
-          <span v-if="doc.processingStatus !== 'Ready'" class="flex items-center gap-1 min-w-0">
-            <span :class="[
-              'w-1.5 h-1.5 rounded-full shrink-0',
-              doc.processingStatus === 'Failed' ? 'bg-rose-500' : 'bg-brand-500 animate-pulse'
-            ]"></span>
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+          <span v-if="doc.processingStatus !== 'Ready'" class="min-w-0">
             <span class="truncate">{{ getStatusLabel(doc.processingStatus) }}</span>
           </span>
           <span v-else></span>

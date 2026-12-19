@@ -7,7 +7,7 @@ import {
   Layers,
   Highlighter,
   Quote,
-  Sparkles,
+  CircleDot,
   ExternalLink,
   Tag,
   Landmark,
@@ -211,7 +211,7 @@ function getMasteryBadgeClass(status?: string | null): string {
             <Layers v-else-if="nodeType === 'card'" class="w-3.5 h-3.5 text-amber-500 shrink-0" />
             <Highlighter v-else-if="nodeType === 'highlight'" class="w-3.5 h-3.5 text-violet-500 shrink-0" />
             <Landmark v-else-if="nodeType === 'pillar'" class="w-3.5 h-3.5 text-brand-500 shrink-0" />
-            <Sparkles v-else class="w-3.5 h-3.5 text-brand-500 shrink-0" />
+            <CircleDot v-else class="w-3.5 h-3.5 text-brand-500 shrink-0" />
             <span class="capitalize whitespace-nowrap shrink-0">{{ node?.type }}</span>
           </span>
 
@@ -309,7 +309,7 @@ function getMasteryBadgeClass(status?: string | null): string {
             </h4>
             <div class="grid grid-cols-2 gap-2 min-w-0">
               <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-canvas-elevated border border-slate-200/60 dark:border-white/[0.08] min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 block truncate">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate">
                   {{ $t('graph.drawer.connectedTopics') }}
                 </span>
                 <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block tabular-nums" data-test="pillar-topics-count">
@@ -317,7 +317,7 @@ function getMasteryBadgeClass(status?: string | null): string {
                 </span>
               </div>
               <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-canvas-elevated border border-slate-200/60 dark:border-white/[0.08] min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 block truncate">
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate">
                   {{ $t('graph.drawer.connectedBooks') }}
                 </span>
                 <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block tabular-nums" data-test="pillar-books-count">
@@ -357,7 +357,7 @@ function getMasteryBadgeClass(status?: string | null): string {
           </h4>
           <div class="grid grid-cols-2 gap-2 min-w-0">
             <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-canvas-elevated border border-slate-200/60 dark:border-white/[0.08] min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 block truncate">
+              <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate">
                 {{ $t('graph.drawer.intervalDays') }}
               </span>
               <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block tabular-nums truncate">
@@ -365,7 +365,7 @@ function getMasteryBadgeClass(status?: string | null): string {
               </span>
             </div>
             <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-canvas-elevated border border-slate-200/60 dark:border-white/[0.08] min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 block truncate">
+              <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate">
                 {{ $t('graph.drawer.easeFactor') }}
               </span>
               <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block tabular-nums truncate">
@@ -373,7 +373,7 @@ function getMasteryBadgeClass(status?: string | null): string {
               </span>
             </div>
             <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-canvas-elevated border border-slate-200/60 dark:border-white/[0.08] min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 block truncate">
+              <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate">
                 {{ $t('graph.drawer.repetitions') }}
               </span>
               <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block tabular-nums truncate">
@@ -381,7 +381,7 @@ function getMasteryBadgeClass(status?: string | null): string {
               </span>
             </div>
             <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-canvas-elevated border border-slate-200/60 dark:border-white/[0.08] min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 block truncate">
+              <span class="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate">
                 {{ $t('graph.drawer.nextReview') }}
               </span>
               <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block truncate">
@@ -425,7 +425,7 @@ function getMasteryBadgeClass(status?: string | null): string {
             <span
               v-for="tag in node.tags"
               :key="tag"
-              class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-canvas-elevated text-slate-600 dark:text-slate-300 border border-transparent dark:border-white/[0.06] whitespace-nowrap shrink-0"
+              class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-canvas-elevated text-slate-600 dark:text-slate-300 border border-transparent dark:border-white/[0.06] whitespace-nowrap shrink-0"
             >
               #{{ tag }}
             </span>

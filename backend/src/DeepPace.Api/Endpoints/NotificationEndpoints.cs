@@ -175,8 +175,8 @@ public static class NotificationEndpoints
             }
 
             var payload = new PushNotificationPayload(
-                "DeepPace Test Push 🚀",
-                "Web Push notifications are successfully configured and active!",
+                "DeepPace Test Push",
+                "Web Push notifications are configured and active.",
                 "/today",
                 "deeppace-test"
             );

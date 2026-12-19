@@ -245,7 +245,7 @@ const filteredChunks = computed<ChunkWithIndex[]>(() => {
             <div class="flex-1 min-w-0">
               <div class="truncate">{{ chunk.chapterTitle }}</div>
               <div
-                class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1 font-normal"
+                class="text-xs text-slate-400 mt-0.5 flex items-center gap-1 font-normal"
               >
                 <Clock class="w-3 h-3" />
                 <span>{{

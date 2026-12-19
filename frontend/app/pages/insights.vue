@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   XCircle,
   Cpu,
+  Compass,
   ExternalLink,
   Plus,
   X,
@@ -81,7 +82,7 @@ function pickRandomTopic() {
 
 function categoryLabel(category: CategoryDescriptor) {
   const current = categoryStore.getCategoryById(category.id) ?? category
-  return `${categoryStore.getCategoryName(current, locale.value)} · ${current.slug}${current.isActive ? '' : ` · ${t('categories.inactive')}`}`
+  return `${categoryStore.getCategoryName(current, locale.value)}${current.isActive ? '' : ` · ${t('categories.inactive')}`}`
 }
 
 const computedCategories = computed(() => [
@@ -194,18 +195,13 @@ function getCategoryBadge(category: CategoryDescriptor) {
       <div class="p-5 sm:p-6 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white shadow-sm relative overflow-hidden transition-all">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 relative z-10">
             <div class="space-y-1 flex-1 min-w-0">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20 text-xs font-bold uppercase tracking-wider">
-                <Sparkles class="w-3.5 h-3.5" />
-                <span>{{ $t('insights.badge') }}</span>
-              </div>
+              <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                {{ $t('insights.title') }}
+              </h1>
 
-            <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-              {{ $t('insights.title') }}
-            </h1>
-
-            <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium leading-relaxed max-w-2xl">
-              {{ $t('insights.subtitle') }}
-            </p>
+              <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium leading-relaxed max-w-2xl">
+                {{ $t('insights.subtitle') }}
+              </p>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap sm:flex-nowrap w-full sm:w-auto">
@@ -242,7 +238,7 @@ function getCategoryBadge(category: CategoryDescriptor) {
                     : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 ]"
               >
-                <Sparkles class="w-3.5 h-3.5 text-brand-500" />
+                <Compass class="w-3.5 h-3.5 text-brand-500" />
                 <span>{{ $t('insights.view_explore') }}</span>
               </button>
               <button
@@ -286,7 +282,7 @@ function getCategoryBadge(category: CategoryDescriptor) {
           <!-- Main Card Container Loading -->
           <div v-if="insightsStore.isLoading" class="flex flex-col items-center justify-center py-20 space-y-4">
             <div class="w-10 h-10 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin"></div>
-            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Loading senior technical insights...</p>
+            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">{{ $t('insights.loading') }}</p>
           </div>
 
           <!-- Empty State: Saved Mode -->
@@ -303,7 +299,7 @@ function getCategoryBadge(category: CategoryDescriptor) {
               @click="switchViewMode('explore')"
               class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-500 shadow-md shadow-brand-500/20 transition-all inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
-              <Sparkles class="w-4 h-4" />
+              <Compass class="w-4 h-4" />
               <span>{{ $t('insights.saved_empty_cta') }}</span>
             </button>
           </div>

@@ -5,10 +5,10 @@
     "category": 1,
     "tags": ["csharp13", "dotnet10", "memory", "zero-allocation", "span"],
     "summaryMarkdown": "`string.Split()` allocates a new `string[]` array plus separate heap objects for every single substring parsed, causing massive Gen 0 garbage collection pressure under high request volume. `MemoryExtensions.Split()` operates purely on `ReadOnlySpan<char>` stack slices with zero heap allocations.",
-    "problemSnippet": "// ❌ BAD: Allocates array + all sub-strings on the managed heap (120 KB per 1k requests)\npublic void ParseTelemetry(string logLine) {\n    string[] parts = logLine.Split(',');\n    string deviceId = parts[0];\n    double cpuUsage = double.Parse(parts[1]);\n}",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Zero-allocation stack parsing via ReadOnlySpan<char>\npublic void ParseTelemetry(ReadOnlySpan<char> logLine) {\n    Span<Range> ranges = stackalloc Range[4];\n    int count = logLine.Split(ranges, ',');\n    ReadOnlySpan<char> deviceId = logLine[ranges[0]];\n    double cpuUsage = double.Parse(logLine[ranges[1]]);\n}",
+    "problemSnippet": "// BAD: Allocates array + all sub-strings on the managed heap (120 KB per 1k requests)\npublic void ParseTelemetry(string logLine) {\n    string[] parts = logLine.Split(',');\n    string deviceId = parts[0];\n    double cpuUsage = double.Parse(parts[1]);\n}",
+    "solutionSnippet": "// SENIOR PATTERN: Zero-allocation stack parsing via ReadOnlySpan<char>\npublic void ParseTelemetry(ReadOnlySpan<char> logLine) {\n    Span<Range> ranges = stackalloc Range[4];\n    int count = logLine.Split(ranges, ',');\n    ReadOnlySpan<char> deviceId = logLine[ranges[0]];\n    double cpuUsage = double.Parse(logLine[ranges[1]]);\n}",
     "underTheHoodMarkdown": "### Under The Hood Mechanics\n- `string.Split()` calls `new string[N]` on the GC heap, triggering Gen 0 budget consumption.\n- `MemoryExtensions.Split()` fills a caller-supplied `Span<Range>` using simple integer index offsets.\n- `stackalloc Range[N]` places the slice bounds directly on the execution thread stack frame, completely bypassing the GC allocator.",
-    "benchmarkStats": "⚡ 14.8x faster | 0 B allocated (vs 128 KB)",
+    "benchmarkStats": "14.8x faster | 0 B allocated (vs 128 KB)",
     "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.memoryextensions.split"
   },
   {
@@ -17,10 +17,10 @@
     "category": 1,
     "tags": ["dotnet10", "csharp13", "gc", "loh", "arraypool"],
     "summaryMarkdown": "Any byte array or object larger than 85,000 bytes is immediately allocated on the Large Object Heap (LOH). The LOH is not compacted during ordinary GC cycles by default, causing memory fragmentation and out-of-memory errors in long-running services. `ArrayPool<byte>.Shared` rents pre-allocated buffers and returns them when finished.",
-    "problemSnippet": "// ❌ BAD: Allocates 128KB on LOH for every file stream chunk\npublic async Task ProcessUploadAsync(Stream stream) {\n    byte[] buffer = new byte[128 * 1024]; // > 85KB -> LOH!\n    await stream.ReadAsync(buffer);\n    // buffer left for GC to collect -> LOH fragmentation\n}",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Renting and returning buffers from ArrayPool\npublic async Task ProcessUploadAsync(Stream stream) {\n    byte[] buffer = ArrayPool<byte>.Shared.Rent(128 * 1024);\n    try {\n        int bytesRead = await stream.ReadAsync(buffer.AsMemory(0, 128 * 1024));\n        // process bytesRead...\n    } finally {\n        ArrayPool<byte>.Shared.Return(buffer, clearArray: false);\n    }\n}",
+    "problemSnippet": "// BAD: Allocates 128KB on LOH for every file stream chunk\npublic async Task ProcessUploadAsync(Stream stream) {\n    byte[] buffer = new byte[128 * 1024]; // > 85KB -> LOH!\n    await stream.ReadAsync(buffer);\n    // buffer left for GC to collect -> LOH fragmentation\n}",
+    "solutionSnippet": "// SENIOR PATTERN: Renting and returning buffers from ArrayPool\npublic async Task ProcessUploadAsync(Stream stream) {\n    byte[] buffer = ArrayPool<byte>.Shared.Rent(128 * 1024);\n    try {\n        int bytesRead = await stream.ReadAsync(buffer.AsMemory(0, 128 * 1024));\n        // process bytesRead...\n    } finally {\n        ArrayPool<byte>.Shared.Return(buffer, clearArray: false);\n    }\n}",
     "underTheHoodMarkdown": "### LOH & Pooling Mechanics\n- Allocations $\\ge 85,000$ bytes go to LOH and are only reclaimed during expensive Gen 2 GC sweeps.\n- `ArrayPool<T>.Shared` partitions buffers into buckets of powers of 2. Returning a buffer returns it to thread-local caching buckets without incurring thread lock contention in 99% of cases.",
-    "benchmarkStats": "⚡ 0 B LOH Allocation | Gen 2 GC Pauses reduced by 92%",
+    "benchmarkStats": "0 B LOH Allocation | Gen 2 GC Pauses reduced by 92%",
     "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1"
   },
   {
@@ -29,10 +29,10 @@
     "category": 2,
     "tags": ["postgres17", "database", "mvcc", "hot-updates", "fillfactor"],
     "summaryMarkdown": "In PostgreSQL MVCC, every `UPDATE` writes a brand-new row version (tuple) and updates every index referencing the table. By reducing `FILLFACTOR` (e.g. from 100 to 85) on write-heavy tables without indexed column changes, PostgreSQL places new versions on the SAME data page (Heap-Only Tuples - HOT), completely skipping index re-indexing.",
-    "problemSnippet": "-- ❌ BAD: Default FILLFACTOR = 100 on high-frequency counter updates\nCREATE TABLE user_sessions (\n    id UUID PRIMARY KEY,\n    last_seen_at TIMESTAMPTZ,\n    ip_address INET\n); -- Every UPDATE creates index bloat across all secondary indexes",
-    "solutionSnippet": "-- ✅ SENIOR PATTERN: Leave 15% page headroom for in-page HOT updates\nCREATE TABLE user_sessions (\n    id UUID PRIMARY KEY,\n    last_seen_at TIMESTAMPTZ,\n    ip_address INET\n) WITH (fillfactor = 85);\n\n-- Monitor HOT update ratio:\nSELECT n_tup_upd, n_tup_hot_upd, \n       ROUND(n_tup_hot_upd::numeric / NULLIF(n_tup_upd, 0) * 100, 2) AS hot_ratio_pct\nFROM pg_stat_user_tables WHERE relname = 'user_sessions';",
+    "problemSnippet": "-- BAD: Default FILLFACTOR = 100 on high-frequency counter updates\nCREATE TABLE user_sessions (\n    id UUID PRIMARY KEY,\n    last_seen_at TIMESTAMPTZ,\n    ip_address INET\n); -- Every UPDATE creates index bloat across all secondary indexes",
+    "solutionSnippet": "-- SENIOR PATTERN: Leave 15% page headroom for in-page HOT updates\nCREATE TABLE user_sessions (\n    id UUID PRIMARY KEY,\n    last_seen_at TIMESTAMPTZ,\n    ip_address INET\n) WITH (fillfactor = 85);\n\n-- Monitor HOT update ratio:\nSELECT n_tup_upd, n_tup_hot_upd, \n       ROUND(n_tup_hot_upd::numeric / NULLIF(n_tup_upd, 0) * 100, 2) AS hot_ratio_pct\nFROM pg_stat_user_tables WHERE relname = 'user_sessions';",
     "underTheHoodMarkdown": "### HOT Execution Flow\n1. When an update modifies non-indexed columns and free space exists on the current 8KB page, a new tuple is placed on the same page.\n2. The old tuple's header sets `HEAP_HOT_UPDATED` pointing directly to the new offset.\n3. Index pointers still point to the original root tuple, eliminating index writes and WAL amplification.",
-    "benchmarkStats": "⚡ Index I/O Writes: -80% | AUTOVACUUM overhead: -65%",
+    "benchmarkStats": "Index I/O Writes: -80% | AUTOVACUUM overhead: -65%",
     "sourceUrl": "https://www.postgresql.org/docs/current/storage-hot.html"
   },
   {
@@ -41,10 +41,10 @@
     "category": 2,
     "tags": ["postgres17", "indexing", "b-tree", "covering-index", "explain-analyze"],
     "summaryMarkdown": "A multi-column composite index `(user_id, status, created_at)` stores all 3 keys in intermediate B-Tree nodes, increasing index depth and memory footprint. Using `CREATE INDEX ON orders (user_id, status) INCLUDE (created_at, total_amount)` keeps the B-Tree search tree slim while enabling 100% Index-Only Scans.",
-    "problemSnippet": "-- ❌ SLOW: Table Heap Lookup required for total_amount\nCREATE INDEX idx_orders_user ON orders (user_id);\n-- Query: SELECT total_amount FROM orders WHERE user_id = 42;\n-- Result: Bitmap Heap Scan (Random Page Reads from Disk)",
-    "solutionSnippet": "-- ✅ SENIOR PATTERN: Covering Index with INCLUDE payload\nCREATE INDEX idx_orders_user_covering \nON orders (user_id) \nINCLUDE (total_amount, created_at);\n\n-- Result: Index Only Scan (0 Heap Page Fetches if Visibility Map is clean)",
+    "problemSnippet": "-- SLOW: Table Heap Lookup required for total_amount\nCREATE INDEX idx_orders_user ON orders (user_id);\n-- Query: SELECT total_amount FROM orders WHERE user_id = 42;\n-- Result: Bitmap Heap Scan (Random Page Reads from Disk)",
+    "solutionSnippet": "-- SENIOR PATTERN: Covering Index with INCLUDE payload\nCREATE INDEX idx_orders_user_covering \nON orders (user_id) \nINCLUDE (total_amount, created_at);\n\n-- Result: Index Only Scan (0 Heap Page Fetches if Visibility Map is clean)",
     "underTheHoodMarkdown": "### Index-Only Scan Mechanics\n- Non-key payload columns defined in `INCLUDE` are stored only at the leaf nodes of the B-Tree.\n- If PostgreSQL's Visibility Map (VM) confirms all tuples on the page are visible to all current transactions, PostgreSQL satisfies the query entirely from index memory pages without touching table heap storage.",
-    "benchmarkStats": "⚡ Query Latency: 140ms -> 1.8ms (Index-Only Scan)",
+    "benchmarkStats": "Query Latency: 140ms -> 1.8ms (Index-Only Scan)",
     "sourceUrl": "https://www.postgresql.org/docs/current/indexes-index-only-scans.html"
   },
   {
@@ -53,10 +53,10 @@
     "category": 0,
     "tags": ["vue3", "nuxt4", "reactivity", "performance", "memory"],
     "summaryMarkdown": "When wrapping a collection of 10,000 objects in `ref()` or `reactive()`, Vue 3 recursively wraps every single object and sub-property in an ES6 `Proxy`. For high-frequency real-time feeds (e.g. WebSockets), this causes GC thrashing. `shallowRef()` only tracks `.value` root reference replacements.",
-    "problemSnippet": "// ❌ BAD: 10,000 Proxies allocated every second on WebSocket message\nconst telemetryData = ref<TelemetryItem[]>([]);\n\nsocket.on('telemetry', (batch) => {\n  telemetryData.value = batch; // Triggers deep recursive Proxy conversion!\n});",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: shallowRef with immutable replacement or triggerRef\nconst telemetryData = shallowRef<TelemetryItem[]>([]);\n\nsocket.on('telemetry', (batch) => {\n  // 1. Immutable reassignment (0 deep proxies allocated):\n  telemetryData.value = Object.freeze(batch);\n  \n  // OR 2. In-place mutation with explicit triggerRef:\n  // telemetryData.value.push(item);\n  // triggerRef(telemetryData);\n});",
+    "problemSnippet": "// BAD: 10,000 Proxies allocated every second on WebSocket message\nconst telemetryData = ref<TelemetryItem[]>([]);\n\nsocket.on('telemetry', (batch) => {\n  telemetryData.value = batch; // Triggers deep recursive Proxy conversion!\n});",
+    "solutionSnippet": "// SENIOR PATTERN: shallowRef with immutable replacement or triggerRef\nconst telemetryData = shallowRef<TelemetryItem[]>([]);\n\nsocket.on('telemetry', (batch) => {\n  // 1. Immutable reassignment (0 deep proxies allocated):\n  telemetryData.value = Object.freeze(batch);\n  \n  // OR 2. In-place mutation with explicit triggerRef:\n  // telemetryData.value.push(item);\n  // triggerRef(telemetryData);\n});",
     "underTheHoodMarkdown": "### Proxy Wrapping Overhead\n- `reactive(obj)` attaches Proxy handlers for `get`, `set`, `has`, `deleteProperty`, and lazily wraps child objects on access.\n- `shallowRef` only defines a single getter/setter on `.value`. Passing immutable frozen arrays skips Vue's reactivity observation entirely while keeping the template reactive on root swaps.",
-    "benchmarkStats": "⚡ DOM Frame Rate: 22 FPS -> 60 FPS | Heap Memory: -75%",
+    "benchmarkStats": "DOM Frame Rate: 22 FPS -> 60 FPS | Heap Memory: -75%",
     "sourceUrl": "https://vuejs.org/api/reactivity-advanced.html#shallowref"
   },
   {
@@ -65,10 +65,10 @@
     "category": 3,
     "tags": ["distributed-systems", "redis", "caching", "xfetch", "resilience"],
     "summaryMarkdown": "When a heavily requested cached key expires (e.g., product catalog with 50,000 req/sec), thousands of concurrent threads simultaneously query the database (Cache Stampede), causing database outages. The XFetch algorithm probabilistically triggers a single background recomputation BEFORE the key actually expires.",
-    "problemSnippet": "// ❌ BAD: Classic Cache-Aside causes stampede upon exact TTL expiry\npublic async Task<Product> GetProductAsync(string id) {\n    var cached = await _redis.GetStringAsync(id);\n    if (cached == null) {\n        // 5,000 concurrent threads hit DB at the same millisecond!\n        var product = await _db.Products.FindAsync(id);\n        await _redis.SetStringAsync(id, product, TimeSpan.FromMinutes(10));\n        return product;\n    }\n    return JsonSerializer.Deserialize<Product>(cached);\n}",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Probabilistic Early Refresh (XFetch: delta * beta * ln(rnd))\npublic async Task<Product> GetProductAsync(string id) {\n    var (data, deltaComputeMs, ttlRemainingSeconds) = await _redis.GetWithMetaAsync(id);\n    \n    // XFetch formula: If remaining TTL < delta * beta * -ln(random[0..1]), refresh early!\n    double beta = 1.0; // aggressiveness factor\n    double random = Random.Shared.NextDouble();\n    \n    if (data != null && -deltaComputeMs * beta * Math.Log(random) > ttlRemainingSeconds * 1000) {\n        _ = Task.Run(async () => await RefreshCacheAsync(id)); // Background warm-up\n    }\n    return data ?? await RefreshCacheAsync(id);\n}",
+    "problemSnippet": "// BAD: Classic Cache-Aside causes stampede upon exact TTL expiry\npublic async Task<Product> GetProductAsync(string id) {\n    var cached = await _redis.GetStringAsync(id);\n    if (cached == null) {\n        // 5,000 concurrent threads hit DB at the same millisecond!\n        var product = await _db.Products.FindAsync(id);\n        await _redis.SetStringAsync(id, product, TimeSpan.FromMinutes(10));\n        return product;\n    }\n    return JsonSerializer.Deserialize<Product>(cached);\n}",
+    "solutionSnippet": "// SENIOR PATTERN: Probabilistic Early Refresh (XFetch: delta * beta * ln(rnd))\npublic async Task<Product> GetProductAsync(string id) {\n    var (data, deltaComputeMs, ttlRemainingSeconds) = await _redis.GetWithMetaAsync(id);\n    \n    // XFetch formula: If remaining TTL < delta * beta * -ln(random[0..1]), refresh early!\n    double beta = 1.0; // aggressiveness factor\n    double random = Random.Shared.NextDouble();\n    \n    if (data != null && -deltaComputeMs * beta * Math.Log(random) > ttlRemainingSeconds * 1000) {\n        _ = Task.Run(async () => await RefreshCacheAsync(id)); // Background warm-up\n    }\n    return data ?? await RefreshCacheAsync(id);\n}",
     "underTheHoodMarkdown": "### Mathematical Principle of XFetch\n- Published by Vattani et al. (VLDB).\n- As $TTL \\to 0$, the probability of a request evaluating true approaches 1.0.\n- Exactly one incoming worker thread probabilistically refreshes the cache before expiry, ensuring the key never genuinely expires for remaining reads.",
-    "benchmarkStats": "⚡ Database Spike on Expiry: 10,000 QPS -> 1 QPS",
+    "benchmarkStats": "Database Spike on Expiry: 10,000 QPS -> 1 QPS",
     "sourceUrl": "https://en.wikipedia.org/wiki/Cache_stampede"
   },
   {
@@ -77,10 +77,10 @@
     "category": 3,
     "tags": ["distributed-systems", "outbox", "event-driven", "cdc", "kafka"],
     "summaryMarkdown": "Directly modifying a database table and publishing an event to Kafka in the same controller action leads to dual-write inconsistencies (e.g. DB commit succeeds, but network fails before Kafka publish). The Transactional Outbox pattern writes the event into an `OutboxMessages` table in the SAME database transaction.",
-    "problemSnippet": "// ❌ BAD: Dual-Write Anti-Pattern (Not Atomic!)\nawait _dbContext.SaveChangesAsync(); // 1. DB Commit succeeds\nawait _kafkaProducer.ProduceAsync(\"order-created\", event); // 2. Network timeout! Event lost forever!",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Transactional Outbox within single ACID unit\nusing var tx = await _dbContext.Database.BeginTransactionAsync();\n\n_dbContext.Orders.Add(order);\n_dbContext.OutboxMessages.Add(new OutboxMessage {\n    Id = Guid.NewGuid(),\n    EventType = \"OrderCreated\",\n    Payload = JsonSerializer.Serialize(order),\n    OccurredOnUtc = DateTime.UtcNow\n});\n\nawait _dbContext.SaveChangesAsync();\nawait tx.CommitAsync(); // Guaranteed atomic: either BOTH save or NEITHER saves\n\n// Debezium CDC or BackgroundService polls OutboxMessages and publishes to Kafka with at-least-once guarantee.",
+    "problemSnippet": "// BAD: Dual-Write Anti-Pattern (Not Atomic!)\nawait _dbContext.SaveChangesAsync(); // 1. DB Commit succeeds\nawait _kafkaProducer.ProduceAsync(\"order-created\", event); // 2. Network timeout! Event lost forever!",
+    "solutionSnippet": "// SENIOR PATTERN: Transactional Outbox within single ACID unit\nusing var tx = await _dbContext.Database.BeginTransactionAsync();\n\n_dbContext.Orders.Add(order);\n_dbContext.OutboxMessages.Add(new OutboxMessage {\n    Id = Guid.NewGuid(),\n    EventType = \"OrderCreated\",\n    Payload = JsonSerializer.Serialize(order),\n    OccurredOnUtc = DateTime.UtcNow\n});\n\nawait _dbContext.SaveChangesAsync();\nawait tx.CommitAsync(); // Guaranteed atomic: either BOTH save or NEITHER saves\n\n// Debezium CDC or BackgroundService polls OutboxMessages and publishes to Kafka with at-least-once guarantee.",
     "underTheHoodMarkdown": "### Atomicity & Change Data Capture\n- Writing to the Outbox table writes to PostgreSQL Write-Ahead Log (WAL) in the identical transaction commit record as the entity change.\n- Debezium / Kafka Connect reads the WAL stream using logical decoding, publishing to Kafka with zero polling overhead and 100% atomicity.",
-    "benchmarkStats": "⚡ Inconsistency Rate: 0.00% (Guaranteed At-Least-Once Delivery)",
+    "benchmarkStats": "Inconsistency Rate: 0.00% (Guaranteed At-Least-Once Delivery)",
     "sourceUrl": "https://microservices.io/patterns/data/transactional-outbox.html"
   },
   {
@@ -89,10 +89,10 @@
     "category": 1,
     "tags": ["dotnet10", "csharp13", "channels", "concurrency", "backpressure"],
     "summaryMarkdown": "`BlockingCollection<T>` relies on heavy monitor locks and thread synchronization primitives. `System.Threading.Channels` provides lock-free, async-native producer-consumer channels with built-in backpressure strategies (`BoundedChannelOptions`).",
-    "problemSnippet": "// ❌ BAD: Heavy lock synchronization and unbounded memory growth\nvar queue = new BlockingCollection<LogEvent>();\n\n// Reader thread blocks operating system thread\npublic void Read() {\n    foreach (var item in queue.GetConsumingEnumerable()) {\n        Process(item); // Synchronous thread block\n    }\n}",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Bounded Channel with DropOldest or Wait backpressure\nvar options = new BoundedChannelOptions(capacity: 10_000) {\n    FullMode = BoundedChannelFullMode.Wait,\n    SingleWriter = false,\n    SingleReader = true\n};\nChannel<LogEvent> channel = Channel.CreateBounded<LogEvent>(options);\n\n// Async Consumer (Zero OS thread blocking):\nawait foreach (var item in channel.Reader.ReadAllAsync(cancellationToken)) {\n    await ProcessAsync(item);\n}",
+    "problemSnippet": "// BAD: Heavy lock synchronization and unbounded memory growth\nvar queue = new BlockingCollection<LogEvent>();\n\n// Reader thread blocks operating system thread\npublic void Read() {\n    foreach (var item in queue.GetConsumingEnumerable()) {\n        Process(item); // Synchronous thread block\n    }\n}",
+    "solutionSnippet": "// SENIOR PATTERN: Bounded Channel with DropOldest or Wait backpressure\nvar options = new BoundedChannelOptions(capacity: 10_000) {\n    FullMode = BoundedChannelFullMode.Wait,\n    SingleWriter = false,\n    SingleReader = true\n};\nChannel<LogEvent> channel = Channel.CreateBounded<LogEvent>(options);\n\n// Async Consumer (Zero OS thread blocking):\nawait foreach (var item in channel.Reader.ReadAllAsync(cancellationToken)) {\n    await ProcessAsync(item);\n}",
     "underTheHoodMarkdown": "### Lock-Free Ring Buffer Mechanics\n- Bounded channels utilize atomic `Interlocked` increments on circular ring buffers.\n- When full, `WriteAsync` awaits a reusable `ValueTask` linked to the reader's consumption without spinning CPU cycles.",
-    "benchmarkStats": "⚡ Throughput: 4.2M ops/sec (vs 450k on BlockingCollection)",
+    "benchmarkStats": "Throughput: 4.2M ops/sec (vs 450k on BlockingCollection)",
     "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/core/extensions/channels"
   },
   {
@@ -101,10 +101,10 @@
     "category": 4,
     "tags": ["cleancode", "domaininvariants", "specificationpattern", "refactoring"],
     "summaryMarkdown": "Burying nested boolean checks across service layers leads to duplicate business rules, brittle unit tests, and God Objects. The Specification Pattern encapsulates domain invariants into self-contained, combinable predicate objects.",
-    "problemSnippet": "// ❌ BAD: 80-line sprawling if/else condition scattered in services\npublic bool CanGrantCredit(Customer c) {\n    if (c.CreditScore > 700 && c.Age >= 21 && !c.HasActiveBankruptcies && (c.MonthlyIncome * 0.4 > c.ExistingDebt)) {\n        return true;\n    }\n    return false;\n}",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Composable ISpecification<T> invariants\npublic class CreditWorthySpecification : Specification<Customer> {\n    public override Expression<Func<Customer, bool>> ToExpression() =>\n        c => c.CreditScore > 700 \n          && c.Age >= 21 \n          && !c.HasActiveBankruptcies \n          && (c.MonthlyIncome * 0.4 > c.ExistingDebt);\n}\n\n// Usage: isEligible = creditWorthySpec.IsSatisfiedBy(customer);",
+    "problemSnippet": "// BAD: 80-line sprawling if/else condition scattered in services\npublic bool CanGrantCredit(Customer c) {\n    if (c.CreditScore > 700 && c.Age >= 21 && !c.HasActiveBankruptcies && (c.MonthlyIncome * 0.4 > c.ExistingDebt)) {\n        return true;\n    }\n    return false;\n}",
+    "solutionSnippet": "// SENIOR PATTERN: Composable ISpecification<T> invariants\npublic class CreditWorthySpecification : Specification<Customer> {\n    public override Expression<Func<Customer, bool>> ToExpression() =>\n        c => c.CreditScore > 700 \n          && c.Age >= 21 \n          && !c.HasActiveBankruptcies \n          && (c.MonthlyIncome * 0.4 > c.ExistingDebt);\n}\n\n// Usage: isEligible = creditWorthySpec.IsSatisfiedBy(customer);",
     "underTheHoodMarkdown": "### Domain Invariant Cohesion\n- Expression-backed specifications allow identical business rule re-use across both in-memory domain validation and EF Core `IQueryable` database queries.\n- Decouples business invariants from application service orchestration.",
-    "benchmarkStats": "⚡ Cyclomatic Complexity: 18 -> 2 | Test Coverage: 100%",
+    "benchmarkStats": "Cyclomatic Complexity: 18 -> 2 | Test Coverage: 100%",
     "sourceUrl": "https://martinfowler.com/apsupp/spec.pdf"
   },
   {
@@ -113,10 +113,10 @@
     "category": 4,
     "tags": ["cleancode", "domainmodeling", "invariants", "failfast", "csharp13"],
     "summaryMarkdown": "Suppressing null warnings with null-forgiving operators (`!`) or permitting invalid entity states allows corrupted records to penetrate domain models. Defensive factory invariants guarantee that every materialized domain entity is valid by construction.",
-    "problemSnippet": "// ❌ BAD: Anemic entity with public setters and null-forgiving silence\npublic class MoneyAccount {\n    public decimal Balance { get; set; }\n    public string Currency { get; set; } = null!;\n}\n// Runtime bug: Balance can become negative or Currency empty undetected!",
-    "solutionSnippet": "// ✅ SENIOR PATTERN: Invariant validation in strongly-typed factory/constructor\npublic sealed class MoneyAccount {\n    public decimal Balance { get; private set; }\n    public CurrencyCode Currency { get; }\n\n    private MoneyAccount(decimal initialBalance, CurrencyCode currency) {\n        ArgumentOutOfRangeException.ThrowIfNegative(initialBalance);\n        Balance = initialBalance;\n        Currency = currency ?? throw new ArgumentNullException(nameof(currency));\n    }\n}",
+    "problemSnippet": "// BAD: Anemic entity with public setters and null-forgiving silence\npublic class MoneyAccount {\n    public decimal Balance { get; set; }\n    public string Currency { get; set; } = null!;\n}\n// Runtime bug: Balance can become negative or Currency empty undetected!",
+    "solutionSnippet": "// SENIOR PATTERN: Invariant validation in strongly-typed factory/constructor\npublic sealed class MoneyAccount {\n    public decimal Balance { get; private set; }\n    public CurrencyCode Currency { get; }\n\n    private MoneyAccount(decimal initialBalance, CurrencyCode currency) {\n        ArgumentOutOfRangeException.ThrowIfNegative(initialBalance);\n        Balance = initialBalance;\n        Currency = currency ?? throw new ArgumentNullException(nameof(currency));\n    }\n}",
     "underTheHoodMarkdown": "### Always-Valid Domain Boundary\n- Enforcing invariants at instantiation guarantees all downstream services, handlers, and persistence mappers operate on provably sound state.\n- Reduces null-check boilerplate by 80% across the application pipeline.",
-    "benchmarkStats": "⚡ Defect Discovery: Runtime Crash -> Compile/Instantiation Guard",
+    "benchmarkStats": "Defect Discovery: Runtime Crash -> Compile/Instantiation Guard",
     "sourceUrl": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes"
   },
   {
@@ -125,10 +125,10 @@
     "category": 5,
     "tags": ["mentalmodels", "inversion", "premortem", "systems-thinking", "decision-making"],
     "summaryMarkdown": "\"Invert, always invert.\" Instead of asking how to succeed, ask how the project could suffer catastrophic failure—then systematically engineer defenses against those exact failure modes.",
-    "problemSnippet": "// ❌ TRAP: Optimism bias & forward-only roadmapping\n// \"Let's launch the distributed queue fast and assume network and database never fail.\"\n// Result: Unhandled partition crashes production under high load on launch day.",
-    "solutionSnippet": "// ✅ DELIBERATE MODEL: Pre-Mortem Inversion Protocol\n// Question: \"Assume it is 6 months from now and the system collapsed completely. What caused it?\"\n// 1. Unbounded queues caused Out-Of-Memory? -> Add bounded channel backpressure.\n// 2. Cascade database locks? -> Add Circuit Breaker & timeouts.\n// 3. Network jitter? -> Add Exponential Backoff with Jitter.",
+    "problemSnippet": "// TRAP: Optimism bias & forward-only roadmapping\n// \"Let's launch the distributed queue fast and assume network and database never fail.\"\n// Result: Unhandled partition crashes production under high load on launch day.",
+    "solutionSnippet": "// DELIBERATE MODEL: Pre-Mortem Inversion Protocol\n// Question: \"Assume it is 6 months from now and the system collapsed completely. What caused it?\"\n// 1. Unbounded queues caused Out-Of-Memory? -> Add bounded channel backpressure.\n// 2. Cascade database locks? -> Add Circuit Breaker & timeouts.\n// 3. Network jitter? -> Add Exponential Backoff with Jitter.",
     "underTheHoodMarkdown": "### Cognitive Friction & Asymmetric Risk\n- Forward planning is vulnerable to confirmation bias and overconfidence.\n- Inversion activates loss-aversion neural pathways, revealing blind spots that optimistic roadmaps ignore.",
-    "benchmarkStats": "⚡ Production Critical Incidents: -70% via Pre-Mortem Risk Audits",
+    "benchmarkStats": "Production Critical Incidents: -70% via Pre-Mortem Risk Audits",
     "sourceUrl": "https://fs.blog/inversion/"
   },
   {
@@ -137,10 +137,10 @@
     "category": 5,
     "tags": ["mentalmodels", "firstprinciples", "architecturalthinking", "problem-solving"],
     "summaryMarkdown": "Reasoning by analogy copies what everyone else does with minor tweaks. First principles thinking strips away dogma, boils problems down to fundamental physical or computational truths, and reasons up from there.",
-    "problemSnippet": "// ❌ TRAP: Reasoning by Analogy\n// \"Other teams use a microservices mesh with 12 services for 1,000 daily users, so we must too.\"\n// Result: 10x infrastructure overhead, distributed transaction nightmares, slow feature delivery.",
-    "solutionSnippet": "// ✅ DELIBERATE MODEL: First Principles Decomposition\n// 1. What are the undeniable computational constraints? (100 req/sec, single database ACID capacity).\n// 2. What is the actual bottleneck? (Developer velocity and operational complexity, not CPU).\n// 3. Deduction: Modular monolith with in-memory channels delivers 5x higher throughput with 0 network latency.",
+    "problemSnippet": "// TRAP: Reasoning by Analogy\n// \"Other teams use a microservices mesh with 12 services for 1,000 daily users, so we must too.\"\n// Result: 10x infrastructure overhead, distributed transaction nightmares, slow feature delivery.",
+    "solutionSnippet": "// DELIBERATE MODEL: First Principles Decomposition\n// 1. What are the undeniable computational constraints? (100 req/sec, single database ACID capacity).\n// 2. What is the actual bottleneck? (Developer velocity and operational complexity, not CPU).\n// 3. Deduction: Modular monolith with in-memory channels delivers 5x higher throughput with 0 network latency.",
     "underTheHoodMarkdown": "### Epistemological Clarity in Architecture\n- Prevents cargo-cult engineering and resume-driven development.\n- Roots technology selection in measurable latency, memory, and cognitive constraints rather than industry hype cycles.",
-    "benchmarkStats": "⚡ Operational Complexity: -85% | Infrastructure Spend: -60%",
+    "benchmarkStats": "Operational Complexity: -85% | Infrastructure Spend: -60%",
     "sourceUrl": "https://fs.blog/first-principles/"
   },
   {
@@ -149,10 +149,10 @@
     "category": 6,
     "tags": ["deepwork", "ultradianrhythm", "focus", "habits", "productivity"],
     "summaryMarkdown": "Human cognitive stamina fluctuates in 90-minute ultradian cycles. Attempting 8 continuous hours of fragmented multitasking causes severe attention residue. Deep work utilizes protected 90-minute single-task blocks followed by biological recovery.",
-    "problemSnippet": "// ❌ TRAP: Fractured 15-minute attention fragmentation\n// Coding for 10 mins -> Slack notification -> Email check -> Coding for 8 mins.\n// Cost: 23 minutes required to refocus attention after every context switch (Gloria Mark study).",
-    "solutionSnippet": "// ✅ DELIBERATE MODEL: 90-Minute Protected Ultradian Burst\n// 1. Full Do-Not-Disturb on Slack/Email.\n// 2. Single high-leverage architectural problem locked in IDE.\n// 3. 90 minutes deep code synthesis -> 15 minutes physical detachment walk.\n// 4. Zero cognitive multitasking during active deep blocks.",
+    "problemSnippet": "// TRAP: Fractured 15-minute attention fragmentation\n// Coding for 10 mins -> Slack notification -> Email check -> Coding for 8 mins.\n// Cost: 23 minutes required to refocus attention after every context switch (Gloria Mark study).",
+    "solutionSnippet": "// DELIBERATE MODEL: 90-Minute Protected Ultradian Burst\n// 1. Full Do-Not-Disturb on Slack/Email.\n// 2. Single high-leverage architectural problem locked in IDE.\n// 3. 90 minutes deep code synthesis -> 15 minutes physical detachment walk.\n// 4. Zero cognitive multitasking during active deep blocks.",
     "underTheHoodMarkdown": "### Neurobiology of Attention Residue\n- Switching tasks leaves metabolic and neurotransmitter residue in the prefrontal cortex.\n- Monotasking within natural ultradian peaks maximizes alpha/theta brainwave focus states without burnout.",
-    "benchmarkStats": "⚡ Daily High-Leverage Output: +3.5 hours | Cognitive Fatigue: -65%",
+    "benchmarkStats": "Daily High-Leverage Output: +3.5 hours | Cognitive Fatigue: -65%",
     "sourceUrl": "https://hbr.org/2007/10/manage-your-energy-not-your-time"
   },
   {
@@ -161,10 +161,10 @@
     "category": 6,
     "tags": ["atomic-habits", "dopamineloop", "environmentdesign", "sustainablepace"],
     "summaryMarkdown": "Willpower is a depletable biological resource. Relying on sheer determination to maintain daily deliberate practice fails under stress. Designing obvious environmental cues and immediate micro-feedback automates consistency.",
-    "problemSnippet": "// ❌ TRAP: Relying on raw willpower after a draining workday\n// \"I will force myself to study complex distributed systems late at night when exhausted.\"\n// Result: Habit abandoned within 4 days due to decision fatigue and friction.",
-    "solutionSnippet": "// ✅ DELIBERATE MODEL: 4 Laws of Behavior Design (Clear Cue & Micro-Commitment)\n// 1. Make it Obvious: Terminal opens directly to DeepPace Daily Focus at 8:00 AM.\n// 2. Make it Easy: 1 single bite-sized slice (5 mins) instead of 3-hour marathon.\n// 3. Make it Satisfying: Immediate instant feedback and active recall score.\n// 4. Result: 30-day streak sustained with zero willpower drain.",
+    "problemSnippet": "// TRAP: Relying on raw willpower after a draining workday\n// \"I will force myself to study complex distributed systems late at night when exhausted.\"\n// Result: Habit abandoned within 4 days due to decision fatigue and friction.",
+    "solutionSnippet": "// DELIBERATE MODEL: 4 Laws of Behavior Design (Clear Cue & Micro-Commitment)\n// 1. Make it Obvious: Terminal opens directly to DeepPace Daily Focus at 8:00 AM.\n// 2. Make it Easy: 1 single bite-sized slice (5 mins) instead of 3-hour marathon.\n// 3. Make it Satisfying: Immediate instant feedback and active recall score.\n// 4. Result: 30-day streak sustained with zero willpower drain.",
     "underTheHoodMarkdown": "### Basal Ganglia Habit Automation\n- Habit loops (Cue -> Routine -> Reward) shift cognitive execution from the energy-hungry prefrontal cortex to the automatic basal ganglia.\n- Low-friction environmental nudges outperform motivation every single time.",
-    "benchmarkStats": "⚡ Habit Retention Rate: 12% (Willpower) -> 88% (System Design)",
+    "benchmarkStats": "Habit Retention Rate: 12% (Willpower) -> 88% (System Design)",
     "sourceUrl": "https://jamesclear.com/atomic-habits"
   }
 ]
