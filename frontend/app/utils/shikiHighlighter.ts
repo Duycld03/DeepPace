@@ -1,4 +1,10 @@
-import { createHighlighter, type Highlighter } from 'shiki'
+import {
+  createHighlighterCore,
+  type HighlighterCore,
+  type LanguageRegistration,
+  type ThemeRegistrationRaw
+} from 'shiki/core'
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
 export const CODE_THEME = 'vitesse-dark'
 export const CODE_THEME_LIGHT = 'vitesse-light'
@@ -28,25 +34,101 @@ export const SUPPORTED_LANGS = [
   'text'
 ]
 
-let highlighterInstance: Highlighter | null = null
-let highlighterPromise: Promise<Highlighter> | null = null
+type LangLoader = () => Promise<{ default: LanguageRegistration | LanguageRegistration[] }>
 
-export function getHighlighterSync(): Highlighter | null {
+const LANGUAGE_LOADERS: Record<string, LangLoader> = {
+  csharp: () => import('@shikijs/langs/csharp'),
+  typescript: () => import('@shikijs/langs/typescript'),
+  javascript: () => import('@shikijs/langs/javascript'),
+  sql: () => import('@shikijs/langs/sql'),
+  json: () => import('@shikijs/langs/json'),
+  vue: () => import('@shikijs/langs/vue'),
+  bash: () => import('@shikijs/langs/bash'),
+  html: () => import('@shikijs/langs/html'),
+  css: () => import('@shikijs/langs/css'),
+  yaml: () => import('@shikijs/langs/yaml'),
+  rust: () => import('@shikijs/langs/rust'),
+  go: () => import('@shikijs/langs/go'),
+  python: () => import('@shikijs/langs/python'),
+  markdown: () => import('@shikijs/langs/markdown'),
+  dockerfile: () => import('@shikijs/langs/dockerfile'),
+  diff: () => import('@shikijs/langs/diff'),
+  nginx: () => import('@shikijs/langs/nginx'),
+  powershell: () => import('@shikijs/langs/powershell'),
+  xml: () => import('@shikijs/langs/xml'),
+  proto: () => import('@shikijs/langs/proto'),
+  razor: () => import('@shikijs/langs/razor')
+}
+
+let highlighterInstance: HighlighterCore | null = null
+let highlighterPromise: Promise<HighlighterCore> | null = null
+const loadedLangs = new Set<string>(['text'])
+const pendingLangLoads = new Map<string, Promise<void>>()
+
+export function getHighlighterSync(): HighlighterCore | null {
   return highlighterInstance
 }
 
-export function getShikiHighlighter(): Promise<Highlighter> {
+export function isLanguageLoaded(lang: string): boolean {
+  const normalized = normalizeLanguage(lang)
+  return normalized === 'text' || loadedLangs.has(normalized)
+}
+
+export function getShikiHighlighter(): Promise<HighlighterCore> {
   if (highlighterInstance) return Promise.resolve(highlighterInstance)
   if (!highlighterPromise) {
-    highlighterPromise = createHighlighter({
-      themes: [CODE_THEME, CODE_THEME_LIGHT],
-      langs: SUPPORTED_LANGS
+    highlighterPromise = Promise.all([
+      import('@shikijs/themes/vitesse-dark'),
+      import('@shikijs/themes/vitesse-light')
+    ]).then(([darkTheme, lightTheme]) => {
+      return createHighlighterCore({
+        themes: [
+          darkTheme.default as ThemeRegistrationRaw,
+          lightTheme.default as ThemeRegistrationRaw
+        ],
+        langs: [],
+        engine: createJavaScriptRegexEngine({ forgiving: true })
+      })
     }).then((hl) => {
       highlighterInstance = hl
       return hl
     })
   }
   return highlighterPromise
+}
+
+export async function ensureShikiLanguage(lang: string): Promise<boolean> {
+  const normalized = normalizeLanguage(lang)
+  if (!normalized || normalized === 'text' || normalized === 'plaintext') {
+    return true
+  }
+  if (loadedLangs.has(normalized)) {
+    return true
+  }
+  const loader = LANGUAGE_LOADERS[normalized]
+  if (!loader) {
+    return false
+  }
+
+  let pending = pendingLangLoads.get(normalized)
+  if (!pending) {
+    pending = (async () => {
+      const [hl, mod] = await Promise.all([getShikiHighlighter(), loader()])
+      const regs = Array.isArray(mod.default) ? mod.default : [mod.default]
+      await hl.loadLanguage(...regs)
+      loadedLangs.add(normalized)
+    })().finally(() => {
+      pendingLangLoads.delete(normalized)
+    })
+    pendingLangLoads.set(normalized, pending)
+  }
+
+  await pending
+  return loadedLangs.has(normalized)
+}
+
+export async function loadAllShikiLanguages(): Promise<void> {
+  await Promise.all(Object.keys(LANGUAGE_LOADERS).map(lang => ensureShikiLanguage(lang)))
 }
 
 export function normalizeLanguage(lang?: string): string {
@@ -330,14 +412,16 @@ export async function highlightCode(
     if (targetLang === 'vue' && !code.includes('<template') && !code.includes('<script')) {
       targetLang = 'typescript'
     }
+    const loaded = await ensureShikiLanguage(targetLang)
+    const effectiveLang = loaded ? targetLang : 'text'
     if (theme) {
       return highlighter.codeToHtml(code.trimEnd(), {
-        lang: targetLang,
+        lang: effectiveLang,
         theme
       })
     }
     return highlighter.codeToHtml(code.trimEnd(), {
-      lang: targetLang,
+      lang: effectiveLang,
       themes: {
         light: CODE_THEME_LIGHT,
         dark: CODE_THEME

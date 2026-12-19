@@ -124,6 +124,7 @@ export const useDailyFocusStore = defineStore('dailyFocus', () => {
     const requestGeneration = auth.sessionGeneration
     isLoading.value = true
     error.value = null
+    const requestRef: { current?: Promise<TodayFocusResponse | undefined> } = {}
     const request = (async () => {
       try {
         const api = useApiClient()
@@ -153,12 +154,13 @@ export const useDailyFocusStore = defineStore('dailyFocus', () => {
         if (requestGeneration === auth.sessionGeneration) {
           isLoading.value = false
         }
-        if (inFlightFocusRequests.get(requestKey) === request) {
+        if (inFlightFocusRequests.get(requestKey) === requestRef.current) {
           inFlightFocusRequests.delete(requestKey)
         }
       }
     })()
 
+    requestRef.current = request
     inFlightFocusRequests.set(requestKey, request)
     return request
   }

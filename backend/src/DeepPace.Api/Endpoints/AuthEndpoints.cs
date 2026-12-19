@@ -491,6 +491,7 @@ public static class AuthEndpoints
             DeepPaceDbContext db,
             IOtpService otpService,
             IRefreshTokenService tokenService,
+            [FromServices] IAccountSessionAuthority sessionAuthority,
             CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Code))
@@ -522,6 +523,7 @@ public static class AuthEndpoints
 
             // A credential change signs the account out of every device.
             await tokenService.RevokeAllForUserAsync(user.Id, ct);
+            sessionAuthority.InvalidateUser(user.Id);
             ClearRefreshTokenCookie(context);
 
             return Results.Ok(new MessageResponse("Password has been reset. Please sign in again."));

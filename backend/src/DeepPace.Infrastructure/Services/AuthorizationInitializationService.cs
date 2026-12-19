@@ -15,13 +15,19 @@ public class AuthorizationInitializationService : IAuthorizationInitializationSe
 
     private readonly DeepPaceDbContext _dbContext;
     private readonly IRefreshTokenService _tokenService;
+    private readonly IAuthorizationReadinessService? _readinessService;
+    private readonly IAccountSessionAuthority? _sessionAuthority;
 
     public AuthorizationInitializationService(
         DeepPaceDbContext dbContext,
-        IRefreshTokenService tokenService)
+        IRefreshTokenService tokenService,
+        IAuthorizationReadinessService? readinessService = null,
+        IAccountSessionAuthority? sessionAuthority = null)
     {
         _dbContext = dbContext;
         _tokenService = tokenService;
+        _readinessService = readinessService;
+        _sessionAuthority = sessionAuthority;
     }
 
     public async Task<bool> IsInitializedAsync(CancellationToken ct = default)
@@ -159,6 +165,12 @@ public class AuthorizationInitializationService : IAuthorizationInitializationSe
 
             await _dbContext.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
+
+            _readinessService?.Invalidate();
+            foreach (var id in sortedIds)
+            {
+                _sessionAuthority?.InvalidateUser(id);
+            }
 
             return receipt;
         }

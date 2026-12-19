@@ -18,10 +18,14 @@ public record AdminReactivateUserRequest(
 public class AdminReactivateUserHandler : IUseCase<AdminReactivateUserRequest, AdminAccountDetailDto>
 {
     private readonly IAdministrativeUnitOfWork _unitOfWork;
+    private readonly IAccountSessionAuthority? _sessionAuthority;
 
-    public AdminReactivateUserHandler(IAdministrativeUnitOfWork unitOfWork)
+    public AdminReactivateUserHandler(
+        IAdministrativeUnitOfWork unitOfWork,
+        IAccountSessionAuthority? sessionAuthority = null)
     {
         _unitOfWork = unitOfWork;
+        _sessionAuthority = sessionAuthority;
     }
 
     public async Task<Result<AdminAccountDetailDto>> ExecuteAsync(
@@ -39,7 +43,7 @@ public class AdminReactivateUserHandler : IUseCase<AdminReactivateUserRequest, A
             return Error.Custom("Account.ReasonTooLong", "Reactivation reason cannot exceed 500 characters.");
         }
 
-        return await _unitOfWork.ExecuteAccountControlCommandAsync(
+        var result = await _unitOfWork.ExecuteAccountControlCommandAsync(
             request.ActorUserId,
             request.PresentedSessionVersion,
             new[] { AdminPermission.ManageAccounts },
@@ -102,5 +106,12 @@ public class AdminReactivateUserHandler : IUseCase<AdminReactivateUserRequest, A
                 return Task.FromResult(Result<(AdminAccountDetailDto Result, AdminAuditEvent AuditEvent)>.Success((dto, auditEvent)));
             },
             cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            _sessionAuthority?.InvalidateUser(request.TargetUserId);
+        }
+
+        return result;
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using DeepPace.Api.Contracts;
 using DeepPace.Api.Http;
 using DeepPace.Application.Common;
+using DeepPace.Application.Interfaces;
 using DeepPace.Infrastructure.Persistence;
 using DeepPace.Infrastructure.Security;
 
@@ -154,7 +155,8 @@ public static class UserEndpoints
         group.MapPut("/change-password", async (
             [FromBody] ChangePasswordRequest request,
             ClaimsPrincipal userClaims,
-            DeepPaceDbContext db) =>
+            DeepPaceDbContext db,
+            [FromServices] IAccountSessionAuthority sessionAuthority) =>
         {
             var userId = GetCurrentUserId(userClaims);
             if (!userId.HasValue)
@@ -185,6 +187,7 @@ public static class UserEndpoints
             user.PasswordHash = PasswordHasher.HashPassword(request.NewPassword);
             user.UpdatedAt = DateTime.UtcNow;
             await db.SaveChangesAsync();
+            sessionAuthority.InvalidateUser(user.Id);
 
             return Results.Ok(new MessageResponse("Password updated successfully."));
         })

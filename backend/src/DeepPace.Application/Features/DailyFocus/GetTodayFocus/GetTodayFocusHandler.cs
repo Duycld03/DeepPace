@@ -51,8 +51,9 @@ public class GetTodayFocusHandler : IUseCase<GetTodayFocusRequest, GetTodayFocus
         var isAuthenticated = request.UserId.HasValue && request.UserId.Value != Guid.Empty;
         var userId = isAuthenticated ? request.UserId!.Value : Guid.Empty;
 
-        // Check if any books are ready in the user's library
+        // Check if any books are ready in the user's library (read-only)
         var readyBooksQuery = _dbContext.DocumentBooks
+            .AsNoTracking()
             .Where(b => b.Status == ProcessingStatus.Ready && !b.IsDeleted);
 
         if (isAuthenticated)
@@ -70,7 +71,7 @@ public class GetTodayFocusHandler : IUseCase<GetTodayFocusRequest, GetTodayFocus
             return await HandleBookPacerModeAsync(request, readyBooks, userId, isAuthenticated, today, cancellationToken);
         }
         var streak = isAuthenticated
-            ? await _dbContext.StreakRecords.FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken)
+            ? await _dbContext.StreakRecords.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken)
             : null;
 
         return new GetTodayFocusResponse
@@ -180,15 +181,19 @@ public class GetTodayFocusHandler : IUseCase<GetTodayFocusRequest, GetTodayFocus
                 // Calendar day transition check: subsequent day after prior activity
                 if (activePacer.LastReadDate.HasValue && today > activePacer.LastReadDate.Value)
                 {
-                    // Check if the current slice's drill is reviewed
-                    var currentChunk = await _dbContext.DocumentChunks
-                        .FirstOrDefaultAsync(c => c.DocumentBookId == targetBook.Id && c.ChunkOrder == activePacer.CurrentChunkOrder, cancellationToken);
+                    // Check if the current slice's drill is reviewed (select Id only to skip text & vector(768))
+                    var currentChunkId = await _dbContext.DocumentChunks
+                        .AsNoTracking()
+                        .Where(c => c.DocumentBookId == targetBook.Id && c.ChunkOrder == activePacer.CurrentChunkOrder)
+                        .Select(c => (Guid?)c.Id)
+                        .FirstOrDefaultAsync(cancellationToken);
 
-                    if (currentChunk != null)
+                    if (currentChunkId.HasValue)
                     {
                         var isCurrentSliceDrillReviewed = await _dbContext.DailyDrills
+                            .AsNoTracking()
                             .AnyAsync(d => d.UserId == userId 
-                                        && d.DocumentChunkId == currentChunk.Id 
+                                        && d.DocumentChunkId == currentChunkId.Value 
                                         && d.Status == DrillStatus.Reviewed, cancellationToken);
 
                         if (isCurrentSliceDrillReviewed)

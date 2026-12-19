@@ -12,20 +12,23 @@ public class UpdateCategoryHandler : IUseCase<UpdateCategoryRequest, CategoryDes
 {
     private readonly IAdministrativeUnitOfWork _unitOfWork;
     private readonly IValidator<UpdateCategoryRequest> _validator;
+    private readonly IHotPathCache? _cache;
 
     public UpdateCategoryHandler(
         IAdministrativeUnitOfWork unitOfWork,
-        IValidator<UpdateCategoryRequest> validator)
+        IValidator<UpdateCategoryRequest> validator,
+        IHotPathCache? cache = null)
     {
         _unitOfWork = unitOfWork;
         _validator = validator;
+        _cache = cache;
     }
 
-    public Task<Result<CategoryDescriptorDto>> ExecuteAsync(
+    public async Task<Result<CategoryDescriptorDto>> ExecuteAsync(
         UpdateCategoryRequest request,
         CancellationToken cancellationToken = default)
     {
-        return _unitOfWork.ExecuteCategoryCommandAsync<CategoryDescriptorDto>(
+        var result = await _unitOfWork.ExecuteCategoryCommandAsync<CategoryDescriptorDto>(
             actorUserId: request.ActorUserId,
             presentedSessionVersion: request.PresentedSessionVersion,
             requiredPermissions: new[] { AdminPermission.ManageCategories },
@@ -76,5 +79,14 @@ public class UpdateCategoryHandler : IUseCase<UpdateCategoryRequest, CategoryDes
                 return Result<(CategoryDescriptorDto, AdminAuditEvent?)>.Success((descriptor, auditEvent));
             },
             ct: cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            _cache?.InvalidateGroup(HotPathCacheGroups.CategoriesPublic);
+            _cache?.InvalidateGroup(HotPathCacheGroups.CatalogPublished);
+            _cache?.InvalidateGroup(HotPathCacheGroups.InsightsPublic);
+        }
+
+        return result;
     }
 }

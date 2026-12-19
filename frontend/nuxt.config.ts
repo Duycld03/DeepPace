@@ -56,7 +56,22 @@ export default defineNuxtConfig({
   // COEP `credentialless` keeps cross-origin no-credential assets (fonts, the
   // model CDN, public document images) loading without per-origin CORP headers.
   routeRules: {
+    // Hybrid rendering: keep SSR on public/SEO routes (/, /login, /register,
+    // /forgot-password, /reset-password, /showcase) and serve authenticated
+    // workspace & admin routes client-side to cut TTFB and Node SSR RAM churn.
+    '/today': { ssr: false },
+    '/library': { ssr: false },
+    '/graph': { ssr: false },
+    '/roadmap': { ssr: false },
+    '/review': { ssr: false },
+    '/quiz': { ssr: false },
+    '/insights': { ssr: false },
+    '/notes': { ssr: false },
+    '/settings': { ssr: false },
+    '/profile': { ssr: false },
+    '/admin/**': { ssr: false },
     '/read/**': {
+      ssr: false,
       headers: {
         'Cross-Origin-Opener-Policy': 'same-origin',
         'Cross-Origin-Embedder-Policy': 'credentialless'

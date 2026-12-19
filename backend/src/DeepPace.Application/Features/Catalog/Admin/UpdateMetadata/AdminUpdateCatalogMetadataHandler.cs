@@ -32,7 +32,8 @@ public class AdminUpdateCatalogMetadataHandler(
     IValidator<AdminUpdateCatalogMetadataRequest> validator,
     ICategoryAssignmentGuard categoryGuard,
     IAdministrativeUnitOfWork unitOfWork,
-    IDocumentMutationGuard mutationGuard) : IUseCase<AdminUpdateCatalogMetadataRequest, AdminCatalogDocumentDto>
+    IDocumentMutationGuard mutationGuard,
+    IHotPathCache? cache = null) : IUseCase<AdminUpdateCatalogMetadataRequest, AdminCatalogDocumentDto>
 {
     public async Task<Result<AdminCatalogDocumentDto>> ExecuteAsync(AdminUpdateCatalogMetadataRequest request, CancellationToken cancellationToken = default)
     {
@@ -46,6 +47,8 @@ public class AdminUpdateCatalogMetadataHandler(
         if (!result.IsSuccess && request.AdminUserId is { } actor && actor != Guid.Empty && result.Error.Code.StartsWith("Catalog.", StringComparison.Ordinal))
             await unitOfWork.AppendCleanAuditEventAsync(AdminAuditEvent.Create(actor, AdminAuditActions.CatalogUpdateMetadata,
                 "CatalogDocument", request.Id.ToString(), AdminAuditOutcome.Rejected, errorCode: result.Error.Code), cancellationToken);
+        if (result.IsSuccess)
+            cache?.InvalidateGroup(HotPathCacheGroups.CatalogPublished);
         return result;
     }
 

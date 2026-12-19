@@ -54,6 +54,7 @@ public class OtpAuthEndpointsTests : IAsyncLifetime
         builder.Services.AddScoped<DeepPaceDbContext>(_ => new DeepPaceDbContext(_dbOptions));
         builder.Services.AddScoped<IDeepPaceDbContext>(sp => sp.GetRequiredService<DeepPaceDbContext>());
         builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        builder.Services.AddScoped<IAccountSessionAuthority, AccountSessionAuthority>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<IEmailSender>(_email);
         builder.Services.AddScoped<IOtpService, OtpService>();

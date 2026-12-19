@@ -117,7 +117,9 @@ public sealed class HostStartupAdmissionAndPipelineTests : IAsyncLifetime
             Assert.True((await scope.ServiceProvider.GetRequiredService<IAuthorizationReadinessService>().GetReadinessAsync()).IsInitialized);
             await db.Database.ExecuteSqlRawAsync(
                 "ALTER TABLE \"AuthorizationInitializations\" RENAME COLUMN \"Scope\" TO \"UnavailableScope\"");
-            var unavailable = await scope.ServiceProvider.GetRequiredService<IAuthorizationReadinessService>().GetReadinessAsync();
+            var readinessService = scope.ServiceProvider.GetRequiredService<IAuthorizationReadinessService>();
+            readinessService.Invalidate();
+            var unavailable = await readinessService.GetReadinessAsync();
             Assert.False(unavailable.IsReady);
             Assert.True(unavailable.IsDatabaseConnected);
             Assert.False(string.IsNullOrWhiteSpace(unavailable.FailureReason));

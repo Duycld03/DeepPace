@@ -86,6 +86,7 @@ public class LearnerMembershipAndProfileTests : IAsyncLifetime
         builder.Services.AddScoped(_ => new DeepPaceDbContext(_dbOptions));
         builder.Services.AddScoped<IDeepPaceDbContext>(sp => sp.GetRequiredService<DeepPaceDbContext>());
         builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        builder.Services.AddScoped<IAccountSessionAuthority, AccountSessionAuthority>();
         builder.Services.AddScoped<IOtpService, OtpService>();
         builder.Services.AddSingleton<IEmailSender>(_emailSender);
 

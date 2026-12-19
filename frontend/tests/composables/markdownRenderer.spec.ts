@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { useMarkdownRenderer } from '~/composables/useMarkdownRenderer'
 import {
   getShikiHighlighter,
+  loadAllShikiLanguages,
   normalizeLanguage,
   formatLanguageLabel,
   detectCodeLanguage,
@@ -12,6 +13,7 @@ import {
 describe('useMarkdownRenderer & shikiHighlighter', () => {
   beforeAll(async () => {
     await getShikiHighlighter()
+    await loadAllShikiLanguages()
   })
 
   it('standardizes on vitesse-dark theme and includes all target languages', () => {

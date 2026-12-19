@@ -17,7 +17,6 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
         _dbContext = dbContext;
     }
 
-
     public async Task<Result<KnowledgeGraphResponse>> ExecuteAsync(
         GetKnowledgeGraphQuery request,
         CancellationToken cancellationToken = default)
@@ -27,12 +26,19 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
             return Result<KnowledgeGraphResponse>.Failure(Error.Unauthorized);
         }
 
-        // 1. Load user's own books (only published, non-deleted, created by this user) with their Chunks
+        // 1. Load user's own books (narrow projection, never loading Chunks or vector(768) embeddings)
         var books = await _dbContext.DocumentBooks
             .AsNoTracking()
-            .Include(b => b.Chunks.Where(c => !c.IsDeleted))
-            .Include(b => b.Category)
             .Where(b => b.CreatedByUserId == request.UserId && b.IsPublished && !b.IsDeleted)
+            .Select(b => new BookProjection(
+                b.Id,
+                b.Title,
+                b.CategoryId,
+                b.Category,
+                b.AuthorOrSourceUrl,
+                b.Status,
+                b.CreatedAt,
+                b.TotalChunks))
             .ToListAsync(cancellationToken);
 
         // 2. Load user's cards
@@ -42,40 +48,54 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
             .Where(c => c.UserId == request.UserId && !c.IsDeleted)
             .ToListAsync(cancellationToken);
 
-        // 3. Load user's highlights
+        // 3. Load user's highlights with only the parent chunk's DocumentBookId (no chunk content/embeddings)
         var highlights = await _dbContext.UserHighlights
             .AsNoTracking()
-            .Include(h => h.DocumentChunk)
             .Where(h => h.UserId == request.UserId && !h.IsDeleted)
             .OrderBy(h => h.CreatedAt)
             .ThenBy(h => h.Id)
+            .Select(h => new HighlightProjection(
+                h.Id,
+                h.DocumentChunkId,
+                h.DocumentChunk != null ? h.DocumentChunk.DocumentBookId : (Guid?)null,
+                h.SelectedText,
+                h.Note,
+                h.Tags,
+                h.CreatedAt))
             .ToListAsync(cancellationToken);
 
         var bookMap = books.ToDictionary(b => b.Id);
-        var allUserChunks = books.SelectMany(b => b.Chunks).ToDictionary(c => c.Id);
+        var bookIds = bookMap.Keys.ToList();
         var highlightMap = highlights.ToDictionary(h => h.Id);
 
-        // 4. A chunk SHALL be emitted if and only if it belongs to a surviving user book
-        //    AND is referenced by at least one of the user's own cards or highlights.
-        var referencedChunkIds = new HashSet<Guid>();
+        // 4. Identify candidate referenced chunk IDs and fetch ONLY those chunks without content/embeddings.
+        var candidateChunkIds = new HashSet<Guid>();
         foreach (var card in cards)
         {
-            if (card.SourceDocumentChunkId.HasValue && allUserChunks.ContainsKey(card.SourceDocumentChunkId.Value))
+            if (card.SourceDocumentChunkId.HasValue)
             {
-                referencedChunkIds.Add(card.SourceDocumentChunkId.Value);
+                candidateChunkIds.Add(card.SourceDocumentChunkId.Value);
             }
         }
         foreach (var highlight in highlights)
         {
-            if (allUserChunks.ContainsKey(highlight.DocumentChunkId))
-            {
-                referencedChunkIds.Add(highlight.DocumentChunkId);
-            }
+            candidateChunkIds.Add(highlight.DocumentChunkId);
         }
 
-        var emittedChunks = allUserChunks.Values
-            .Where(c => referencedChunkIds.Contains(c.Id))
-            .ToList();
+        var emittedChunks = candidateChunkIds.Count > 0 && bookIds.Count > 0
+            ? await _dbContext.DocumentChunks
+                .AsNoTracking()
+                .Where(c => !c.IsDeleted && bookIds.Contains(c.DocumentBookId) && candidateChunkIds.Contains(c.Id))
+                .Select(c => new ChunkProjection(
+                    c.Id,
+                    c.DocumentBookId,
+                    c.ChapterTitle,
+                    c.ChunkOrder,
+                    c.SummaryMarkdown,
+                    c.CreatedAt))
+                .ToListAsync(cancellationToken)
+            : new List<ChunkProjection>();
+
         var chunkMap = emittedChunks.ToDictionary(c => c.Id);
 
         var nodes = new List<GraphNodeDto>();
@@ -84,10 +104,10 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
 
         DocumentCategory? ResolveCardCategory(SpacedRepetitionCard card)
         {
-            if (card.SourceDocumentChunkId.HasValue && allUserChunks.TryGetValue(card.SourceDocumentChunkId.Value, out var chunk))
+            if (card.SourceDocumentChunkId.HasValue && chunkMap.TryGetValue(card.SourceDocumentChunkId.Value, out var chunk))
                 return bookMap[chunk.DocumentBookId].Category;
             if (card.SourceHighlightId.HasValue && highlightMap.TryGetValue(card.SourceHighlightId.Value, out var highlight)
-                && allUserChunks.TryGetValue(highlight.DocumentChunkId, out var highlightChunk))
+                && chunkMap.TryGetValue(highlight.DocumentChunkId, out var highlightChunk))
                 return bookMap[highlightChunk.DocumentBookId].Category;
             var question = card.SourceQuizQuestion;
             return question != null && (!question.CreatedByUserId.HasValue || question.CreatedByUserId == request.UserId)
@@ -197,7 +217,7 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
             var rawText = highlight.SelectedText?.Trim() ?? string.Empty;
             var label = rawText.Length > 80 ? rawText[..80].Trim() + "..." : rawText;
 
-            var category = allUserChunks.TryGetValue(highlight.DocumentChunkId, out var linkedChunk)
+            var category = chunkMap.TryGetValue(highlight.DocumentChunkId, out var linkedChunk)
                 ? bookMap[linkedChunk.DocumentBookId].Category : null;
 
             nodes.Add(new GraphNodeDto(
@@ -310,12 +330,12 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
             }
 
             // HighlightToBook: when parent book is present
-            if (highlight.DocumentChunk != null && bookMap.ContainsKey(highlight.DocumentChunk.DocumentBookId))
+            if (highlight.DocumentBookId.HasValue && bookMap.ContainsKey(highlight.DocumentBookId.Value))
             {
                 edges.Add(new GraphEdgeDto(
-                    Id: $"edge-highlight-{highlight.Id}-book-{highlight.DocumentChunk.DocumentBookId}",
+                    Id: $"edge-highlight-{highlight.Id}-book-{highlight.DocumentBookId.Value}",
                     Source: highlight.Id.ToString(),
-                    Target: highlight.DocumentChunk.DocumentBookId.ToString(),
+                    Target: highlight.DocumentBookId.Value.ToString(),
                     RelationType: GraphRelationType.HighlightToBook,
                     Label: "Excerpt",
                     Weight: 1
@@ -410,4 +430,31 @@ public class GetKnowledgeGraphQueryHandler : IUseCase<GetKnowledgeGraphQuery, Kn
 
         return Result<KnowledgeGraphResponse>.Success(new KnowledgeGraphResponse(nodes, edges, stats));
     }
+
+    private sealed record BookProjection(
+        Guid Id,
+        string Title,
+        Guid CategoryId,
+        DocumentCategory? Category,
+        string? AuthorOrSourceUrl,
+        Domain.Enums.ProcessingStatus Status,
+        DateTimeOffset CreatedAt,
+        int TotalChunks);
+
+    private sealed record ChunkProjection(
+        Guid Id,
+        Guid DocumentBookId,
+        string ChapterTitle,
+        int ChunkOrder,
+        string? SummaryMarkdown,
+        DateTimeOffset CreatedAt);
+
+    private sealed record HighlightProjection(
+        Guid Id,
+        Guid DocumentChunkId,
+        Guid? DocumentBookId,
+        string? SelectedText,
+        string? Note,
+        List<string>? Tags,
+        DateTimeOffset CreatedAt);
 }

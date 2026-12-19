@@ -11,6 +11,8 @@ using DeepPace.Api.Contracts;
 using DeepPace.Api.Middleware;
 using DeepPace.Application;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
 using DeepPace.Infrastructure;
 using DeepPace.Infrastructure.Persistence;
 using DeepPace.Infrastructure.Persistence.Seeders;
@@ -43,6 +45,24 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 // Add Services
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = false; // Nginx terminates TLS externally; avoid redundant double-compression
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+    {
+        "application/problem+json"
+    });
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
+});
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -356,6 +376,7 @@ var app = builder.Build();
 
 // Configure Middleware Pipeline
 app.UseExceptionHandler();
+app.UseResponseCompression();
 var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
@@ -555,7 +576,7 @@ app.MapGroup("/api/v1/system")
 // Health Check Endpoint
 app.MapGet("/health", async (IAuthorizationReadinessService readinessService) =>
 {
-    var readiness = await readinessService.GetReadinessAsync();
+    var readiness = await readinessService.GetReadinessUncachedAsync();
     if (!readiness.IsReady || !readiness.HasRequiredSchemaAndRoles)
     {
         app.Logger.LogWarning("Health readiness check failed: {Reason}", readiness.FailureReason);
@@ -619,7 +640,7 @@ if (args.Length > 0 && args[0].Equals("authorization", StringComparison.OrdinalI
 using (var scope = app.Services.CreateScope())
 {
     var readinessService = scope.ServiceProvider.GetRequiredService<IAuthorizationReadinessService>();
-    var readiness = await readinessService.GetReadinessAsync();
+    var readiness = await readinessService.GetReadinessUncachedAsync();
     if (!readiness.IsReady)
     {
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();

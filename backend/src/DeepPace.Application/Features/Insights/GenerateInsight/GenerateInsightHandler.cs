@@ -9,7 +9,8 @@ namespace DeepPace.Application.Features.Insights.GenerateInsight;
 public class GenerateInsightHandler(
     IDeepPaceDbContext dbContext,
     ITechInsightGenerator generator,
-    ICategoryAssignmentGuard categoryGuard) : IUseCase<GenerateInsightRequest, TechInsightDto>
+    ICategoryAssignmentGuard categoryGuard,
+    IHotPathCache? cache = null) : IUseCase<GenerateInsightRequest, TechInsightDto>
 {
     public async Task<Result<TechInsightDto>> ExecuteAsync(
         GenerateInsightRequest request,
@@ -32,7 +33,7 @@ public class GenerateInsightHandler(
         if (!generated.Value.IsPublished)
             return Error.Custom("AiService.GenerationFailed", "No published insight could be generated.");
 
-        return await categoryGuard.ExecuteAsync<TechInsightDto>(request.CategoryId, async category =>
+        var result = await categoryGuard.ExecuteAsync<TechInsightDto>(request.CategoryId, async category =>
         {
             var insight = generated.Value;
             var existing = await dbContext.TechInsights
@@ -63,5 +64,12 @@ public class GenerateInsightHandler(
                 insight.UnderTheHoodMarkdown, insight.BenchmarkStats, insight.SourceUrl,
                 insight.BookmarksCount, false);
         }, cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            cache?.InvalidateGroup(HotPathCacheGroups.InsightsPublic);
+        }
+
+        return result;
     }
 }

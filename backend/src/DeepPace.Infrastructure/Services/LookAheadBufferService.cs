@@ -38,18 +38,27 @@ public class LookAheadBufferService : ILookAheadBufferService
         var dbContext = scope.ServiceProvider.GetRequiredService<IDeepPaceDbContext>();
 
         var firstThreeChunks = await dbContext.DocumentChunks
+            .AsNoTracking()
             .Where(c => c.DocumentBookId == bookId && c.ChunkOrder >= 1 && c.ChunkOrder <= 3)
             .OrderBy(c => c.ChunkOrder)
+            .Select(c => new { c.Id, c.ChunkOrder })
             .ToListAsync(cancellationToken);
+
+        if (firstThreeChunks.Count == 0) return;
+
+        var chunkIds = firstThreeChunks.Select(c => c.Id).ToList();
+        var existingIds = (await dbContext.InterviewQuestions
+            .AsNoTracking()
+            .Where(q => q.DocumentChunkId.HasValue && chunkIds.Contains(q.DocumentChunkId.Value))
+            .Select(q => q.DocumentChunkId!.Value)
+            .Distinct()
+            .ToListAsync(cancellationToken)).ToHashSet();
 
         foreach (var chunk in firstThreeChunks)
         {
             if (cancellationToken.IsCancellationRequested) break;
 
-            var existing = await dbContext.InterviewQuestions
-                .AnyAsync(q => q.DocumentChunkId == chunk.Id, cancellationToken);
-
-            if (!existing)
+            if (!existingIds.Contains(chunk.Id))
             {
                 _logger.LogInformation("Pre-generating initial buffer challenge for Book {BookId}, Chunk {ChunkOrder}", bookId, chunk.ChunkOrder);
                 await GenerateChallengeForChunkAsync(chunk.Id, cancellationToken);
@@ -65,18 +74,27 @@ public class LookAheadBufferService : ILookAheadBufferService
         var dbContext = scope.ServiceProvider.GetRequiredService<IDeepPaceDbContext>();
 
         var chunksToBuffer = await dbContext.DocumentChunks
+            .AsNoTracking()
             .Where(c => c.DocumentBookId == bookId && targetOrders.Contains(c.ChunkOrder))
             .OrderBy(c => c.ChunkOrder)
+            .Select(c => new { c.Id, c.ChunkOrder })
             .ToListAsync(cancellationToken);
+
+        if (chunksToBuffer.Count == 0) return;
+
+        var chunkIds = chunksToBuffer.Select(c => c.Id).ToList();
+        var existingIds = (await dbContext.InterviewQuestions
+            .AsNoTracking()
+            .Where(q => q.DocumentChunkId.HasValue && chunkIds.Contains(q.DocumentChunkId.Value))
+            .Select(q => q.DocumentChunkId!.Value)
+            .Distinct()
+            .ToListAsync(cancellationToken)).ToHashSet();
 
         foreach (var chunk in chunksToBuffer)
         {
             if (cancellationToken.IsCancellationRequested) break;
 
-            var hasQuestion = await dbContext.InterviewQuestions
-                .AnyAsync(q => q.DocumentChunkId == chunk.Id, cancellationToken);
-
-            if (!hasQuestion)
+            if (!existingIds.Contains(chunk.Id))
             {
                 _logger.LogInformation("Buffer depth replenishment: Generating challenge for Book {BookId}, Chunk {ChunkOrder}", bookId, chunk.ChunkOrder);
                 await GenerateChallengeForChunkAsync(chunk.Id, cancellationToken);

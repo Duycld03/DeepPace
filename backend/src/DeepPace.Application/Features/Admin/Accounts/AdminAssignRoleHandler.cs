@@ -23,17 +23,20 @@ public class AdminAssignRoleHandler : IUseCase<AdminAssignRoleRequest, AdminAcco
     private readonly IAdministrativeUnitOfWork _unitOfWork;
     private readonly IRefreshTokenService _refreshTokenService;
     private readonly IAdminPermissionResolver? _permissionResolver;
+    private readonly IAccountSessionAuthority? _sessionAuthority;
 
     public AdminAssignRoleHandler(
         IDeepPaceDbContext dbContext,
         IAdministrativeUnitOfWork unitOfWork,
         IRefreshTokenService refreshTokenService,
-        IAdminPermissionResolver? permissionResolver = null)
+        IAdminPermissionResolver? permissionResolver = null,
+        IAccountSessionAuthority? sessionAuthority = null)
     {
         _dbContext = dbContext;
         _unitOfWork = unitOfWork;
         _refreshTokenService = refreshTokenService;
         _permissionResolver = permissionResolver;
+        _sessionAuthority = sessionAuthority;
     }
 
     public async Task<Result<AdminAccountDetailDto>> ExecuteAsync(
@@ -42,7 +45,7 @@ public class AdminAssignRoleHandler : IUseCase<AdminAssignRoleRequest, AdminAcco
     {
         var trimmedReason = request.Reason?.Trim() ?? string.Empty;
 
-        return await _unitOfWork.ExecuteAccountControlCommandAsync<AdminAccountDetailDto>(
+        var result = await _unitOfWork.ExecuteAccountControlCommandAsync<AdminAccountDetailDto>(
             request.ActorUserId,
             request.PresentedSessionVersion,
             new[] { AdminPermission.ManageAccounts, AdminPermission.ManageRoles },
@@ -167,5 +170,12 @@ public class AdminAssignRoleHandler : IUseCase<AdminAssignRoleRequest, AdminAcco
                 return (dto, auditEvent);
             },
             cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            _sessionAuthority?.InvalidateUser(request.TargetUserId);
+        }
+
+        return result;
     }
 }

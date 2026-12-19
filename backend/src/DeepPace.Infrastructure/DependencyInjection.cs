@@ -66,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminSystemStatusService, AdminSystemStatusService>();
         services.AddScoped<IAiHealthProbe, AiHealthProbe>();
         services.AddScoped<IAdminPermissionResolver, Services.AdminPermissionResolver>();
+        services.AddSingleton<IHotPathCache>(_ => new HotPathCache());
         services.AddScoped<IAccountSessionAuthority, Services.AccountSessionAuthority>();
         services.AddScoped<ISessionIssuer, Services.SessionIssuer>();
         services.AddScoped<IAdministrativeUnitOfWork, Services.AdministrativeUnitOfWork>();

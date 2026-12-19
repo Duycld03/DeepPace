@@ -16,4 +16,10 @@ public record AccountAuthorityResult(AccountAuthorityStatus Status, User? User =
 public interface IAccountSessionAuthority
 {
     Task<AccountAuthorityResult> ValidateSessionAsync(Guid userId, int sessionVersion, CancellationToken ct = default);
+
+    /// <summary>
+    /// Immediately evicts cached session authority state for the specified user.
+    /// Safe no-op for non-caching implementations.
+    /// </summary>
+    void InvalidateUser(Guid userId) { }
 }

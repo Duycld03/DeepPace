@@ -9,10 +9,12 @@ namespace DeepPace.Application.Features.Insights.BookmarkInsight;
 public class BookmarkInsightHandler : IUseCase<BookmarkInsightRequest, BookmarkInsightResponse>
 {
     private readonly IDeepPaceDbContext _dbContext;
+    private readonly IHotPathCache? _cache;
 
-    public BookmarkInsightHandler(IDeepPaceDbContext dbContext)
+    public BookmarkInsightHandler(IDeepPaceDbContext dbContext, IHotPathCache? cache = null)
     {
         _dbContext = dbContext;
+        _cache = cache;
     }
 
     public async Task<Result<BookmarkInsightResponse>> ExecuteAsync(
@@ -57,6 +59,7 @@ public class BookmarkInsightHandler : IUseCase<BookmarkInsightRequest, BookmarkI
 
         insight.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
+        _cache?.InvalidateGroup(HotPathCacheGroups.InsightsPublic);
 
         return new BookmarkInsightResponse(insight.Id, isBookmarked, insight.BookmarksCount);
     }

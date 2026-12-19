@@ -19,13 +19,16 @@ public class AdminSuspendUserHandler : IUseCase<AdminSuspendUserRequest, AdminAc
 {
     private readonly IAdministrativeUnitOfWork _unitOfWork;
     private readonly IRefreshTokenService _refreshTokenService;
+    private readonly IAccountSessionAuthority? _sessionAuthority;
 
     public AdminSuspendUserHandler(
         IAdministrativeUnitOfWork unitOfWork,
-        IRefreshTokenService refreshTokenService)
+        IRefreshTokenService refreshTokenService,
+        IAccountSessionAuthority? sessionAuthority = null)
     {
         _unitOfWork = unitOfWork;
         _refreshTokenService = refreshTokenService;
+        _sessionAuthority = sessionAuthority;
     }
 
     public async Task<Result<AdminAccountDetailDto>> ExecuteAsync(
@@ -43,7 +46,7 @@ public class AdminSuspendUserHandler : IUseCase<AdminSuspendUserRequest, AdminAc
             return Error.Custom("Account.ReasonTooLong", "Suspension reason cannot exceed 500 characters.");
         }
 
-        return await _unitOfWork.ExecuteAccountControlCommandAsync<AdminAccountDetailDto>(
+        var result = await _unitOfWork.ExecuteAccountControlCommandAsync<AdminAccountDetailDto>(
             request.ActorUserId,
             request.PresentedSessionVersion,
             new[] { AdminPermission.ManageAccounts },
@@ -106,5 +109,12 @@ public class AdminSuspendUserHandler : IUseCase<AdminSuspendUserRequest, AdminAc
                 return (dto, auditEvent);
             },
             cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            _sessionAuthority?.InvalidateUser(request.TargetUserId);
+        }
+
+        return result;
     }
 }

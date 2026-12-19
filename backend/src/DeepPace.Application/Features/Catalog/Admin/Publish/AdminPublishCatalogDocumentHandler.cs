@@ -17,13 +17,16 @@ public class AdminPublishCatalogDocumentHandler : IUseCase<AdminPublishCatalogDo
 {
     private readonly IDeepPaceDbContext _dbContext;
     private readonly IAdministrativeUnitOfWork _unitOfWork;
+    private readonly IHotPathCache? _cache;
 
     public AdminPublishCatalogDocumentHandler(
         IDeepPaceDbContext dbContext,
-        IAdministrativeUnitOfWork unitOfWork)
+        IAdministrativeUnitOfWork unitOfWork,
+        IHotPathCache? cache = null)
     {
         _dbContext = dbContext;
         _unitOfWork = unitOfWork;
+        _cache = cache;
     }
 
     public async Task<Result<AdminCatalogDocumentDto>> ExecuteAsync(
@@ -55,6 +58,11 @@ public class AdminPublishCatalogDocumentHandler : IUseCase<AdminPublishCatalogDo
             {
                 return Error.Custom("AUDIT_PERSISTENCE_UNAVAILABLE", "Publication rejection audit history could not be persisted.");
             }
+        }
+
+        if (result.IsSuccess)
+        {
+            _cache?.InvalidateGroup(HotPathCacheGroups.CatalogPublished);
         }
 
         return result;

@@ -3,6 +3,8 @@ import MarkdownIt from "markdown-it";
 import {
   getShikiHighlighter,
   getHighlighterSync,
+  ensureShikiLanguage,
+  isLanguageLoaded,
   detectCodeLanguage,
   formatLanguageLabel,
   normalizeLanguage,
@@ -69,6 +71,7 @@ const ALERT_CONFIGS: Record<string, AlertCalloutConfig> = {
 
 export function useMarkdownRenderer() {
   const isHighlighterReady = ref(getHighlighterSync() !== null);
+  const highlighterRevision = ref(0);
 
   // Initialize highlighter in browser & register copy helper
   if (import.meta.client) {
@@ -205,16 +208,28 @@ export function useMarkdownRenderer() {
         shikiLang = 'typescript';
       }
       if (highlighter && SUPPORTED_LANGS.includes(shikiLang)) {
-        try {
-          highlightedHtml = highlighter.codeToHtml(code.trimEnd(), {
-            lang: shikiLang,
-            themes: {
-              light: CODE_THEME_LIGHT,
-              dark: CODE_THEME,
-            },
-          });
-        } catch {
-          highlightedHtml = "";
+        if (shikiLang !== 'text' && !isLanguageLoaded(shikiLang)) {
+          ensureShikiLanguage(shikiLang)
+            .then((loaded) => {
+              if (loaded) {
+                highlighterRevision.value++;
+              }
+            })
+            .catch(() => {
+              // Keep graceful plaintext fallback when dynamic grammar loading fails.
+            });
+        } else {
+          try {
+            highlightedHtml = highlighter.codeToHtml(code.trimEnd(), {
+              lang: shikiLang,
+              themes: {
+                light: CODE_THEME_LIGHT,
+                dark: CODE_THEME,
+              },
+            });
+          } catch {
+            highlightedHtml = "";
+          }
         }
       }
 
@@ -419,6 +434,8 @@ export function useMarkdownRenderer() {
 
   function render(markdown: string, baseUrl?: string): string {
     if (!markdown) return "";
+    // Track reactive grammar load revision so Vue computed callers refresh once a lazy grammar arrives.
+    void highlighterRevision.value;
     const sanitized = sanitizeScraperArtifacts(markdown);
     const cleaned = cleanLatexSymbols(sanitized);
     const md = createMarkdownInstance();
@@ -428,6 +445,7 @@ export function useMarkdownRenderer() {
   return {
     render,
     isHighlighterReady,
+    highlighterRevision,
     initHighlighter: getShikiHighlighter,
   };
 }

@@ -37,11 +37,9 @@ public class GetHighlightsHandler : IUseCase<GetHighlightsRequest, GetHighlights
             .ThenBy(t => t.Tag)
             .ToList();
 
-        // 2. Query filtered highlights
+        // 2. Query filtered highlights using narrow projection (excludes chunk text & vector(768) Embedding)
         var query = _dbContext.UserHighlights
             .AsNoTracking()
-            .Include(h => h.DocumentChunk)
-                .ThenInclude(c => c.DocumentBook)
             .Where(h => h.UserId == request.UserId);
 
         if (!string.IsNullOrWhiteSpace(request.Tag))
@@ -68,11 +66,22 @@ public class GetHighlightsHandler : IUseCase<GetHighlightsRequest, GetHighlights
         var totalCount = await query.CountAsync(cancellationToken);
         var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling((double)totalCount / pageSize);
 
-        // 4. Slice page
+        // 4. Slice page with minimal projection
         var pagedHighlights = await query
             .OrderByDescending(h => h.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(h => new
+            {
+                h.Id,
+                h.DocumentChunkId,
+                ChapterTitle = h.DocumentChunk != null ? h.DocumentChunk.ChapterTitle : null,
+                BookTitle = h.DocumentChunk != null && h.DocumentChunk.DocumentBook != null ? h.DocumentChunk.DocumentBook.Title : null,
+                h.SelectedText,
+                h.Note,
+                h.Tags,
+                h.CreatedAt
+            })
             .ToListAsync(cancellationToken);
 
         // 5. HasFlashcard resolution
@@ -89,8 +98,8 @@ public class GetHighlightsHandler : IUseCase<GetHighlightsRequest, GetHighlights
         {
             Id = h.Id,
             DocumentChunkId = h.DocumentChunkId,
-            ChapterTitle = h.DocumentChunk?.ChapterTitle ?? "Reading Slice",
-            BookTitle = h.DocumentChunk?.DocumentBook?.Title ?? "Core Curriculum",
+            ChapterTitle = h.ChapterTitle ?? "Reading Slice",
+            BookTitle = h.BookTitle ?? "Core Curriculum",
             SelectedText = h.SelectedText,
             Note = h.Note,
             Tags = h.Tags,

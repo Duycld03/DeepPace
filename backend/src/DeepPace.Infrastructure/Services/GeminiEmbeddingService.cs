@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
@@ -10,19 +13,29 @@ namespace DeepPace.Infrastructure.Services;
 
 public class GeminiEmbeddingService : IEmbeddingService
 {
+    public const int MaxCachedTextLength = 512;
+    public static readonly TimeSpan QueryCacheTtl = TimeSpan.FromMinutes(30);
+
+    private static readonly ConditionalWeakTable<
+        IHotPathCache,
+        ConcurrentDictionary<string, Lazy<Task<Result<Vector>>>>> InFlightByCache = new();
+
     private readonly HttpClient _httpClient;
     private readonly string _apiKey;
     private readonly string _model;
     private readonly bool _useOfflineMock;
     private readonly ILogger<GeminiEmbeddingService> _logger;
+    private readonly IHotPathCache? _cache;
 
     public GeminiEmbeddingService(
         HttpClient httpClient,
         IConfiguration configuration,
-        ILogger<GeminiEmbeddingService> logger)
+        ILogger<GeminiEmbeddingService> logger,
+        IHotPathCache? cache = null)
     {
         _httpClient = httpClient;
         _logger = logger;
+        _cache = cache;
         _apiKey = configuration["Gemini:ApiKey"]
                ?? configuration["GEMINI_API_KEY"]
                ?? Environment.GetEnvironmentVariable("GEMINI_API_KEY")
@@ -53,9 +66,58 @@ public class GeminiEmbeddingService : IEmbeddingService
             return Result<Vector>.Failure(Error.Custom("Embedding.MissingApiKey", "Gemini API key is not configured."));
         }
 
+        var cleanText = text.Length > 2000 ? text[..2000] : text;
+        var isCacheableQuery = _cache != null && cleanText.Length <= MaxCachedTextLength;
+        string? cacheKey = null;
+
+        if (isCacheableQuery)
+        {
+            cacheKey = ComputeCacheKey(_model, cleanText);
+            if (_cache!.TryGetValue<Vector>(cacheKey, out var cachedVector, HotPathCacheGroups.Embeddings) && cachedVector != null)
+            {
+                return cachedVector;
+            }
+
+            var inFlight = InFlightByCache.GetOrCreateValue(_cache);
+            var key = cacheKey;
+            Lazy<Task<Result<Vector>>>? created = null;
+            var lazy = inFlight.GetOrAdd(key, cacheKeyParam =>
+            {
+                created = new Lazy<Task<Result<Vector>>>(
+                    () =>
+                    {
+                        var inner = FetchEmbeddingAsync(text, cleanText, cacheKeyParam, CancellationToken.None);
+                        _ = inner.ContinueWith(
+                            _ =>
+                            {
+                                if (created != null)
+                                {
+                                    inFlight.TryRemove(new KeyValuePair<string, Lazy<Task<Result<Vector>>>>(cacheKeyParam, created));
+                                }
+                            },
+                            CancellationToken.None,
+                            TaskContinuationOptions.ExecuteSynchronously,
+                            TaskScheduler.Default);
+                        return inner;
+                    },
+                    LazyThreadSafetyMode.ExecutionAndPublication);
+                return created;
+            });
+
+            return await lazy.Value.WaitAsync(cancellationToken);
+        }
+
+        return await FetchEmbeddingAsync(text, cleanText, null, cancellationToken);
+    }
+
+    private async Task<Result<Vector>> FetchEmbeddingAsync(
+        string originalText,
+        string cleanText,
+        string? cacheKey,
+        CancellationToken cancellationToken)
+    {
         try
         {
-            var cleanText = text.Length > 2000 ? text[..2000] : text;
             var requestBody = new
             {
                 model = $"models/{_model}",
@@ -91,7 +153,13 @@ public class GeminiEmbeddingService : IEmbeddingService
                             floats[idx++] = val.GetSingle();
                         }
                     }
-                    return new Vector(floats);
+                    var vector = new Vector(floats);
+                    if (cacheKey != null)
+                    {
+                        // Weighted size=4 accounts for ~3 KB float[768] payload under SizeLimit=2048.
+                        _cache?.Set(cacheKey, vector, QueryCacheTtl, size: 4, group: HotPathCacheGroups.Embeddings);
+                    }
+                    return vector;
                 }
             }
 
@@ -100,7 +168,7 @@ public class GeminiEmbeddingService : IEmbeddingService
             if (_useOfflineMock)
             {
                 _logger.LogWarning("Using offline mock vector due to API error.");
-                return GenerateDeterministicMockVector(text);
+                return GenerateDeterministicMockVector(originalText);
             }
             return Result<Vector>.Failure(Error.Custom("Embedding.ApiError", $"Gemini Embedding API returned {response.StatusCode}: {errBody}"));
         }
@@ -110,10 +178,16 @@ public class GeminiEmbeddingService : IEmbeddingService
             if (_useOfflineMock)
             {
                 _logger.LogWarning("Using offline mock vector due to exception.");
-                return GenerateDeterministicMockVector(text);
+                return GenerateDeterministicMockVector(originalText);
             }
             return Result<Vector>.Failure(Error.Custom("Embedding.Exception", ex.Message));
         }
+    }
+
+    private static string ComputeCacheKey(string model, string text)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{model}|{text}"));
+        return Convert.ToHexString(bytes);
     }
 
     public async Task<Result<List<Vector>>> GenerateBatchEmbeddingsAsync(

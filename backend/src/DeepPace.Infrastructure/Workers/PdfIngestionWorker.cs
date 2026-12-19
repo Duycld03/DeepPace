@@ -72,21 +72,90 @@ public class PdfIngestionWorker : BackgroundService
 
                 await destination.OnProcessingStartedAsync(job, dbContext, stoppingToken);
 
+                // Throttle and serialize progress writes inside isolated scopes so rapid callbacks
+                // never contend on the worker's scoped DbContext.
+                var lastReportedPct = -1;
+                var progressGate = new SemaphoreSlim(1, 1);
+                Task lastProgressTask = Task.CompletedTask;
+                PdfExtractionProgress? finalPendingProgress = null;
                 var progress = new Progress<PdfExtractionProgress>(p =>
                 {
                     var pct = p.TotalPages > 0 ? (int)Math.Round((double)p.ProcessedPages / p.TotalPages * 100) : 5;
-                    _ = destination.OnProgressUpdatedAsync(job, pct, p.CurrentStep, dbContext, CancellationToken.None);
+                    if (pct >= 100)
+                    {
+                        Volatile.Write(ref finalPendingProgress, p);
+                    }
+                    var prev = Volatile.Read(ref lastReportedPct);
+                    if (pct < 100 && prev >= 0 && pct - prev < 5)
+                    {
+                        return;
+                    }
+                    if (!progressGate.Wait(0))
+                    {
+                        return;
+                    }
+                    // Commit lastReportedPct only after acquiring the gate so dropped updates cannot suppress later ones.
+                    if (Interlocked.CompareExchange(ref lastReportedPct, pct, prev) != prev)
+                    {
+                        progressGate.Release();
+                        return;
+                    }
+
+                    if (pct >= 100)
+                    {
+                        Volatile.Write(ref finalPendingProgress, null);
+                    }
+
+                    lastProgressTask = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            using var progressScope = _scopeFactory.CreateScope();
+                            var progressDb = progressScope.ServiceProvider.GetRequiredService<IDeepPaceDbContext>();
+                            var progressDestination = ResolveDestination(progressScope.ServiceProvider, job.DestinationType);
+                            await progressDestination.OnProgressUpdatedAsync(job, pct, p.CurrentStep, progressDb, CancellationToken.None);
+                        }
+                        catch (Exception progEx)
+                        {
+                            _logger.LogDebug(progEx, "Suppressed non-critical progress update failure for job {TargetId}", job.TargetId);
+                        }
+                        finally
+                        {
+                            progressGate.Release();
+                        }
+                    });
                 });
 
                 PdfExtractionResult result;
-                await using (var fileStream = new FileStream(job.TempFilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true))
+                try
                 {
+                    await using var fileStream = new FileStream(job.TempFilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
                     result = await pdfExtractor.ExtractSlicesAsync(
                         fileStream,
                         job.DocumentTitle,
                         maxPages: 10000,
                         progress: progress,
                         cancellationToken: stoppingToken);
+                }
+                finally
+                {
+                    await lastProgressTask;
+                    var flush = Volatile.Read(ref finalPendingProgress);
+                    if (flush != null)
+                    {
+                        try
+                        {
+                            using var flushScope = _scopeFactory.CreateScope();
+                            var flushDb = flushScope.ServiceProvider.GetRequiredService<IDeepPaceDbContext>();
+                            var flushDestination = ResolveDestination(flushScope.ServiceProvider, job.DestinationType);
+                            await flushDestination.OnProgressUpdatedAsync(job, 100, flush.CurrentStep, flushDb, CancellationToken.None);
+                        }
+                        catch (Exception progEx)
+                        {
+                            _logger.LogDebug(progEx, "Suppressed non-critical final progress flush failure for job {TargetId}", job.TargetId);
+                        }
+                    }
+                    progressGate.Dispose();
                 }
 
                 if (result.Slices.Count == 0)

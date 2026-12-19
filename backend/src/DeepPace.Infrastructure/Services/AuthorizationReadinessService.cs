@@ -7,14 +7,42 @@ namespace DeepPace.Infrastructure.Services;
 
 public class AuthorizationReadinessService : IAuthorizationReadinessService
 {
-    private readonly DeepPaceDbContext _dbContext;
+    public const string CacheKey = "authz:readiness";
+    public static readonly TimeSpan InitializedCacheTtl = TimeSpan.FromMinutes(5);
+    public static readonly TimeSpan UninitializedCacheTtl = TimeSpan.FromSeconds(30);
 
-    public AuthorizationReadinessService(DeepPaceDbContext dbContext)
+    private readonly DeepPaceDbContext _dbContext;
+    private readonly IHotPathCache? _cache;
+
+    public AuthorizationReadinessService(DeepPaceDbContext dbContext, IHotPathCache? cache = null)
     {
         _dbContext = dbContext;
+        _cache = cache;
+    }
+
+    public void Invalidate()
+    {
+        _cache?.Remove(CacheKey);
     }
 
     public async Task<AuthorizationReadinessStatus> GetReadinessAsync(CancellationToken ct = default)
+    {
+        if (_cache != null && _cache.TryGetValue<AuthorizationReadinessStatus>(CacheKey, out var cached) && cached != null)
+        {
+            return cached;
+        }
+
+        var status = await GetReadinessUncachedAsync(ct);
+        if (_cache != null && status.IsReady && status.HasRequiredSchemaAndRoles)
+        {
+            var ttl = status.IsInitialized ? InitializedCacheTtl : UninitializedCacheTtl;
+            _cache.Set(CacheKey, status, ttl, size: 1);
+        }
+
+        return status;
+    }
+
+    public async Task<AuthorizationReadinessStatus> GetReadinessUncachedAsync(CancellationToken ct = default)
     {
         try
         {

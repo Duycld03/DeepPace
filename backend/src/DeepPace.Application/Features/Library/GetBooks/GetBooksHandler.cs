@@ -45,8 +45,18 @@ public class GetBooksHandler : IUseCase<GetBooksRequest, GetBooksResponse>
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            var search = request.Search.Trim().ToLower();
-            query = query.Where(b => b.Title.ToLower().Contains(search) || b.Slug.ToLower().Contains(search));
+            var trimmed = request.Search.Trim();
+            var isNpgsql = (_dbContext as DbContext)?.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+            if (isNpgsql)
+            {
+                var pattern = $"%{EscapeLikePattern(trimmed)}%";
+                query = query.Where(b => EF.Functions.ILike(b.Title, pattern) || EF.Functions.ILike(b.Slug, pattern));
+            }
+            else
+            {
+                var search = trimmed.ToLower();
+                query = query.Where(b => b.Title.ToLower().Contains(search) || b.Slug.ToLower().Contains(search));
+            }
         }
 
         var booksQuery = query.Select(b => new
@@ -109,4 +119,7 @@ public class GetBooksHandler : IUseCase<GetBooksRequest, GetBooksResponse>
 
         return new GetBooksResponse(books, totalCount, page, pageSize, totalPages);
     }
+
+    private static string EscapeLikePattern(string input) =>
+        input.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }

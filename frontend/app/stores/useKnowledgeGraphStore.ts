@@ -166,6 +166,7 @@ export const useKnowledgeGraphStore = defineStore('knowledgeGraph', () => {
     const currentGeneration = generation
     isLoading.value = true
     error.value = null
+    const requestRef: { current?: Promise<void> } = {}
     const request = (async () => {
       try {
         const api = useApiClient()
@@ -184,10 +185,11 @@ export const useKnowledgeGraphStore = defineStore('knowledgeGraph', () => {
         }
       } finally {
         if (currentGeneration === generation) isLoading.value = false
-        if (inFlightGraphRequest === request) inFlightGraphRequest = null
+        if (inFlightGraphRequest === requestRef.current) inFlightGraphRequest = null
       }
     })()
 
+    requestRef.current = request
     if (!force) {
       inFlightGraphRequest = request
       inFlightGeneration = currentGeneration
