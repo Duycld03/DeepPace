@@ -5,7 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
-  Sparkles,
+  MessageSquare,
   Copy,
   Highlighter,
   AlertTriangle,
@@ -940,7 +940,7 @@ async function handleHighlightAndNote() {
             @click="handleExplainSelection"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs shadow-sm transition-all duration-150 whitespace-nowrap shrink-0"
           >
-            <Sparkles class="w-3.5 h-3.5" />
+            <MessageSquare class="w-3.5 h-3.5" />
             <span>{{ $t("reader.explain_with_gemini") }}</span>
           </button>
 

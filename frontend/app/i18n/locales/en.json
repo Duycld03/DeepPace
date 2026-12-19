@@ -284,6 +284,8 @@
     "card_ef_interval": "EF: {ef} • Interval: {interval}d",
     "card_source": "Source: {source}",
     "card_details_btn": "Details",
+    "card_empty_question": "No question content",
+    "card_empty_answer": "No answer content",
     "mastery_title": "Mastery Rate",
     "mastery_desc": "Sustained recall threshold (EF ≥ 2.4)",
     "mastery_tier_master": "Master",

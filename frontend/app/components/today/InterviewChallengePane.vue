@@ -3,7 +3,7 @@ import { ref, computed, watch } from "vue";
 import {
   Terminal,
   CheckCircle2,
-  Sparkles,
+  BookOpen,
   Lock,
   ArrowRight,
   AlertCircle,
@@ -299,7 +299,7 @@ async function handleOptionSubmit() {
           <div
             class="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400"
           >
-            <Sparkles class="w-4 h-4" :stroke-width="1.5" />
+            <BookOpen class="w-4 h-4" :stroke-width="1.5" />
             <span>{{ $t("today.correct_explanation_header") }}</span>
           </div>
 

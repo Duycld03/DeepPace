@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import { Highlighter, Trash2, BookOpen, AlertTriangle, Zap, Search, PenLine, X, Pencil, Check } from 'lucide-vue-next'
+import { Highlighter, Trash2, BookOpen, AlertTriangle, Plus, Search, PenLine, X, Pencil, Check } from 'lucide-vue-next'
 import BasePagination from '~/components/common/BasePagination.vue'
 import BoardLayout from '~/components/layout/BoardLayout.vue'
 import AppModal from '~/components/ui/AppModal.vue'
@@ -402,7 +402,7 @@ async function confirmDeleteHighlight() {
               v-for="item in filteredHighlights"
               :key="item.id"
               @click="openDetailModal(item)"
-              class="group glass-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-400 dark:hover:border-brand-500/30 transition-all flex flex-col justify-between shadow-xs p-4 space-y-3 bg-white dark:bg-canvas-elevated h-full cursor-pointer"
+              class="group glass-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-400 dark:hover:border-brand-500/30 transition-all flex flex-col justify-between shadow-xs p-5 space-y-3 bg-white dark:bg-canvas-elevated h-full cursor-pointer"
             >
               <div class="space-y-3">
                 <!-- Header: Showcase Archetype (Primary Tag Pill on Left, Doc Source Context & Hover Delete on Right) -->
@@ -449,7 +449,7 @@ async function confirmDeleteHighlight() {
                         <PenLine class="w-3 h-3 shrink-0" />
                         <span>{{ $t('notes.personal_note_label') }}</span>
                       </div>
-                      <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-relaxed line-clamp-2">
+                      <p class="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed line-clamp-2">
                         {{ item.note }}
                       </p>
                     </div>
@@ -461,9 +461,11 @@ async function confirmDeleteHighlight() {
 
                   <template v-else>
                     <!-- Highlight quote as Hero (clamped to 3 lines) -->
-                    <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed line-clamp-3 pl-2.5 border-l-2 border-brand-500/60 font-normal">
-                      "{{ item.selectedText }}"
-                    </p>
+                    <div class="min-h-[4.25rem]">
+                      <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed line-clamp-3 pl-2.5 border-l-2 border-brand-500/60 font-normal">
+                        "{{ item.selectedText }}"
+                      </p>
+                    </div>
                   </template>
                 </div>
               </div>
@@ -521,7 +523,7 @@ async function confirmDeleteHighlight() {
                     :title="(createdCardHighlightIds.has(item.id) || item.hasFlashcard) ? $t('notes.in_sm2') : $t('notes.create_flashcard')"
                   >
                     <Check v-if="createdCardHighlightIds.has(item.id) || item.hasFlashcard" class="w-3.5 h-3.5 text-emerald-500" />
-                    <Zap v-else class="w-3.5 h-3.5 text-brand-500" />
+                    <Plus v-else class="w-3.5 h-3.5 text-brand-500" />
                     <span>{{
                       (createdCardHighlightIds.has(item.id) || item.hasFlashcard)
                         ? $t('notes.in_sm2')
@@ -717,7 +719,7 @@ async function confirmDeleteHighlight() {
                   : 'bg-brand-50/70 dark:bg-brand-500/10 text-brand-700 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-500/20 border-brand-200/80 dark:border-brand-500/20'"
               >
                 <Check v-if="createdCardHighlightIds.has(editingHighlight.id) || editingHighlight.hasFlashcard" class="w-3.5 h-3.5 text-emerald-500" />
-                <Zap v-else class="w-3.5 h-3.5 text-brand-500" />
+                <Plus v-else class="w-3.5 h-3.5 text-brand-500" />
                 <span>{{
                   (createdCardHighlightIds.has(editingHighlight.id) || editingHighlight.hasFlashcard)
                     ? $t('notes.in_sm2')

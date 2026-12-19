@@ -54,6 +54,10 @@ const urgencyBadge = computed(() => {
   }
 })
 
+const hasQuestion = computed(() => {
+  return (props.card.frontMarkdown || '').trim().length > 0
+})
+
 const renderedQuestion = computed(() => {
   const _ = isHighlighterReady.value
   const content = props.card.frontMarkdown || ''
@@ -84,11 +88,11 @@ const sourceLabel = computed(() => {
 
 <template>
   <div
-    class="p-4 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-canvas-subtle hover:border-brand-500/40 transition-all flex flex-col justify-between space-y-3 shadow-sm hover:shadow-md"
+    class="p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-canvas-subtle hover:border-brand-500/40 transition-all h-full flex flex-col justify-between gap-3 shadow-sm hover:shadow-md"
   >
     <!-- Top Header row -->
-    <div class="space-y-2">
-      <div class="flex items-center justify-between gap-2">
+    <div class="flex flex-col flex-1 gap-2 min-w-0">
+      <div class="flex items-center justify-between gap-2 min-w-0">
         <span
           :class="[
             'px-2 py-0.5 rounded text-xs font-mono font-bold whitespace-nowrap shrink-0 border',
@@ -96,10 +100,6 @@ const sourceLabel = computed(() => {
           ]"
         >
           {{ urgencyBadge.label }}
-        </span>
-
-        <span class="text-xs font-mono text-slate-400">
-          {{ $t('review.card_ef_interval', { ef: (card.easeFactor ?? 2.5).toFixed(2), interval: card.intervalDays ?? 1 }) }}
         </span>
 
         <div class="flex items-center gap-1 shrink-0">
@@ -129,27 +129,56 @@ const sourceLabel = computed(() => {
           </button>
         </div>
       </div>
-      <span class="text-xs font-semibold text-brand-600 dark:text-brand-400">{{ categoryLabel }}</span>
+
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <span class="text-xs font-semibold text-brand-600 dark:text-brand-400 truncate">{{ categoryLabel }}</span>
+        <span class="text-xs font-mono text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+          {{ $t('review.card_ef_interval', { ef: (card.easeFactor ?? 2.5).toFixed(2), interval: card.intervalDays ?? 1 }) }}
+        </span>
+      </div>
 
       <!-- Middle Body: Question & Answer preview -->
-      <!-- eslint-disable-next-line vue/no-v-html -- clientMarkdown disables raw HTML and validates URLs; code fences use Shiki or escaping. -->
-      <h4 v-html="renderedQuestion"
-        class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2"
-      ></h4>
-      <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-        {{ plainAnswer }}
-      </p>
+      <div class="min-h-[2.75rem]">
+        <h4
+          v-if="hasQuestion"
+          class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 [&_p]:m-0"
+        >
+          <!-- eslint-disable-next-line vue/no-v-html -- clientMarkdown disables raw HTML and validates URLs; code fences use Shiki or escaping. -->
+          <span v-html="renderedQuestion"></span>
+        </h4>
+        <h4
+          v-else
+          class="text-sm sm:text-base font-semibold italic text-slate-400 dark:text-slate-500 leading-snug line-clamp-2"
+        >
+          {{ $t('review.card_empty_question') }}
+        </h4>
+      </div>
+
+      <div class="min-h-[2.875rem]">
+        <p
+          v-if="plainAnswer"
+          class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2"
+        >
+          {{ plainAnswer }}
+        </p>
+        <p
+          v-else
+          class="text-sm italic text-slate-400 dark:text-slate-500 leading-relaxed line-clamp-2"
+        >
+          {{ $t('review.card_empty_answer') }}
+        </p>
+      </div>
     </div>
 
     <!-- Footer row -->
-    <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/[0.06] text-xs">
+    <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.06] text-xs">
       <span class="text-slate-400 text-xs truncate max-w-[180px]">
         {{ $t('review.card_source', { source: sourceLabel }) }}
       </span>
       <button
         type="button"
         @click="emit('edit', card)"
-        class="text-brand-500 hover:text-brand-400 font-bold text-xs whitespace-nowrap cursor-pointer"
+        class="text-brand-500 hover:text-brand-400 font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
       >
         {{ $t('review.card_details_btn') }}
       </button>

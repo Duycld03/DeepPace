@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Sparkles, Languages, Copy } from 'lucide-vue-next'
+import { MessageSquare, Languages, Copy } from 'lucide-vue-next'
 
 const emit = defineEmits<{
   (e: 'explain'): void
@@ -19,7 +19,7 @@ const emit = defineEmits<{
       class="flex h-[26px] items-center gap-1.5 rounded-full bg-brand-500 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-600 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-300"
       @click="emit('explain')"
     >
-      <Sparkles class="h-3.5 w-3.5" :stroke-width="1.5" />
+      <MessageSquare class="h-3.5 w-3.5" :stroke-width="1.5" />
       Explain Term
     </button>
 

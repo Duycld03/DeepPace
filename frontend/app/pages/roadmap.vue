@@ -5,7 +5,7 @@ import { useRouter, useRoute } from 'vue-router'
 import {
   Map as MapIcon,
   CheckCircle2,
-  Flame,
+  Clock,
   ArrowRight,
   Eye,
   Award,
@@ -761,7 +761,7 @@ function navigateToActiveSlice() {
                   ]"
                 >
                   <CheckCircle2 v-if="chapter.isCompleted" class="w-3 h-3" />
-                  <Flame v-else-if="chapter.isActive" class="w-3 h-3 text-amber-300" />
+                  <Clock v-else-if="chapter.isActive" class="w-3 h-3 text-amber-300" />
                   <span v-else>{{ chapter.chapterIndex }}</span>
                 </div>
 
@@ -793,7 +793,7 @@ function navigateToActiveSlice() {
                           v-if="chapter.isActive"
                           class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
-                          <Flame class="w-3 h-3 text-amber-500 shrink-0" />
+                          <Clock class="w-3 h-3 text-amber-500 shrink-0" />
                           <span>{{ $t('roadmap.today') }}</span>
                         </span>
                       </div>
@@ -844,7 +844,7 @@ function navigateToActiveSlice() {
                     :key="slice.id"
                     @click="navigateToSlice(slice.chunkOrder)"
                     :class="[
-                      'p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between group relative overflow-hidden select-none',
+                      'p-5 rounded-2xl border transition-all duration-200 cursor-pointer h-full flex flex-col justify-between group relative overflow-hidden select-none',
                       slice.isActiveToday
                         ? 'bg-brand-500/10 dark:bg-brand-500/15 border-brand-500 dark:border-brand-400 shadow-lg shadow-brand-500/10 ring-2 ring-brand-500/30'
                         : slice.isCompleted
@@ -881,7 +881,7 @@ function navigateToActiveSlice() {
                           v-if="slice.isActiveToday"
                           class="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full border border-amber-300 dark:border-amber-700 animate-pulse whitespace-nowrap shrink-0"
                         >
-                          <Flame class="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <Clock class="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           <span>{{ $t('roadmap.today') }}</span>
                         </span>
                         <span
@@ -902,16 +902,18 @@ function navigateToActiveSlice() {
                     </div>
 
                     <!-- Summary Preview -->
-                    <div class="space-y-1.5 mb-4">
+                    <div class="space-y-1.5 mb-4 flex-1">
                       <h4
                         v-if="slice.sliceTitle"
-                        class="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors"
+                        class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors"
                       >
                         {{ slice.sliceTitle }}
                       </h4>
-                      <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
-                        {{ slice.summaryMarkdown }}
-                      </p>
+                      <div class="min-h-[4.25rem]">
+                        <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                          {{ slice.summaryMarkdown }}
+                        </p>
+                      </div>
                     </div>
 
                     <!-- Action Link -->

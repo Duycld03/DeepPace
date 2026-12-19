@@ -11,7 +11,6 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
-  Flame,
   CheckCircle2,
   Clock,
   Target,
@@ -593,7 +592,7 @@ function handleSliceClick(slice: TreeSliceLeaf) {
                 <div class="text-xs text-slate-400 dark:text-slate-500 truncate flex items-center gap-1.5">
                   <span>{{ ch.data.completedCount }}/{{ ch.data.totalCount }} {{ $t('roadmap.slices') }}</span>
                   <span v-if="ch.data.isActive" class="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-0.5">
-                    <Flame class="w-3 h-3 shrink-0" />
+                    <Clock class="w-3 h-3 shrink-0" />
                     <span>{{ $t('roadmap.today') }}</span>
                   </span>
                 </div>
@@ -643,7 +642,7 @@ function handleSliceClick(slice: TreeSliceLeaf) {
           >
             <div class="flex items-center gap-2 min-w-0">
               <component
-                :is="sl.data.isActiveToday ? Flame : sl.data.isCompleted ? CheckCircle2 : Clock"
+                :is="sl.data.isActiveToday ? Clock : sl.data.isCompleted ? CheckCircle2 : Clock"
                 :class="[
                   'w-3.5 h-3.5 shrink-0',
                   sl.data.isActiveToday

@@ -5,7 +5,7 @@ describe('validateApiBaseUrl', () => {
   it('throws an explicit configuration error when NUXT_PUBLIC_API_BASE_URL is undefined in development', () => {
     expect(() => {
       validateApiBaseUrl({ NODE_ENV: 'development' }, false)
-    }).toThrow('❌ [Config Error] Missing NUXT_PUBLIC_API_BASE_URL in environment.')
+    }).toThrow('[Config Error] Missing NUXT_PUBLIC_API_BASE_URL in environment.')
   })
 
   it('allows empty string in production for same-origin relative API routing', () => {

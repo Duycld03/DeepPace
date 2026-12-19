@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Zap, Clock, Flame, ChevronRight } from 'lucide-vue-next'
+import { Clock, ChevronRight } from 'lucide-vue-next'
 
 const props = defineProps<{
   dueCount: number
@@ -30,8 +30,7 @@ const { locale } = useI18n()
     <!-- Header & Info -->
     <div class="relative z-10 space-y-2">
       <div class="flex items-center justify-between">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white/95 backdrop-blur-sm border border-white/10">
-          <Flame class="w-3.5 h-3.5 text-amber-300" />
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white/95 backdrop-blur-sm border border-white/10 whitespace-nowrap shrink-0">
           <span>{{ $t('review.cards_due') }}</span>
         </span>
 
@@ -66,7 +65,6 @@ const { locale } = useI18n()
         @click="emit('startReview')"
         class="w-full h-9 px-4 rounded-xl bg-white text-brand-700 hover:bg-slate-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
       >
-        <Zap class="w-4 h-4 fill-brand-600 text-brand-600" />
         <span>{{ $t('review.start_review_btn') }}</span>
         <ChevronRight class="w-4 h-4" />
       </button>

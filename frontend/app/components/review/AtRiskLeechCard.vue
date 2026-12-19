@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Clock, Flame } from 'lucide-vue-next'
+import { AlertTriangle, Clock, RotateCcw } from 'lucide-vue-next'
 
 defineProps<{
   overdueCount: number
@@ -57,7 +57,7 @@ const emit = defineEmits<{ (e: 'review'): void }>()
         <span
           class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"
         >
-          <Flame class="w-3.5 h-3.5" />
+          <RotateCcw class="w-3.5 h-3.5" />
         </span>
         <div class="min-w-0">
           <div class="text-lg font-black leading-none tabular-nums">{{ leechCount }}</div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useTimeoutFn } from "@vueuse/core";
-import { Sparkles, X, Check, Copy, AlertCircle, RotateCcw, Zap, Loader2 } from "lucide-vue-next";
+import { BookOpen, X, Check, Copy, AlertCircle, RotateCcw, Clock, Loader2 } from "lucide-vue-next";
 
 const props = withDefaults(
   defineProps<{
@@ -93,7 +93,7 @@ async function copyText() {
           <div
             class="p-2 rounded-xl bg-brand-100 dark:bg-brand-500/10 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/20 shrink-0"
           >
-            <Sparkles class="w-5 h-5" :stroke-width="1.5" />
+            <BookOpen class="w-5 h-5" :stroke-width="1.5" />
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
@@ -107,7 +107,7 @@ async function copyText() {
                 v-if="isFromCache"
                 class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap shrink-0"
               >
-                <Zap class="w-3 h-3 shrink-0" :stroke-width="1.75" />
+                <Clock class="w-3 h-3 shrink-0" :stroke-width="1.75" />
                 {{ $t('reader.instant_cache') }}
               </span>
             </div>

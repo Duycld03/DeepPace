@@ -39,7 +39,6 @@ import { ref, shallowRef, onMounted, computed, watch, onUnmounted } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import {
   HelpCircle,
-  Sparkles,
   RotateCcw,
   BarChart3,
   CheckCircle2,
@@ -870,7 +869,7 @@ defineExpose({
             class="w-full px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm sm:text-base shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Loader2 v-if="quizStore.isGenerating" class="w-5 h-5 animate-spin shrink-0" :stroke-width="1.5" />
-            <Sparkles v-else class="w-5 h-5 shrink-0" :stroke-width="1.5" />
+            <Target v-else class="w-5 h-5 shrink-0" :stroke-width="1.5" />
             <span>{{ quizStore.isGenerating ? $t('quiz.generating_loader') : $t('quiz.btn_generate') }}</span>
           </button>
         </div>
@@ -1139,7 +1138,7 @@ defineExpose({
             class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Loader2 v-if="quizStore.isGenerating" class="w-4 h-4 animate-spin" :stroke-width="1.5" />
-            <Sparkles v-else class="w-4 h-4" :stroke-width="1.5" />
+            <RotateCcw v-else class="w-4 h-4" :stroke-width="1.5" />
             <span>{{ quizStore.isGenerating ? $t('quiz.generating_loader') : $t('quiz.btn_generate_more') }}</span>
           </button>
 

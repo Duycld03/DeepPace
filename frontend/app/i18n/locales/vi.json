@@ -284,6 +284,8 @@
     "card_ef_interval": "EF: {ef} • Chu kỳ: {interval} ngày",
     "card_source": "Nguồn: {source}",
     "card_details_btn": "Chi tiết",
+    "card_empty_question": "Chưa có nội dung câu hỏi",
+    "card_empty_answer": "Chưa có nội dung đáp án",
     "mastery_title": "Tỷ Lệ Thuộc Thẻ",
     "mastery_desc": "Đạt ngưỡng nhớ bền vững (EF ≥ 2.4)",
     "mastery_tier_master": "Bậc Cao Thủ",

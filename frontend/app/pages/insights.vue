@@ -2,13 +2,11 @@
 import { ref, onMounted, computed } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import {
-  Sparkles,
   Shuffle,
   ChevronLeft,
   ChevronRight,
   Bookmark,
   BookmarkCheck,
-  Zap,
   CheckCircle2,
   XCircle,
   Cpu,
@@ -372,9 +370,8 @@ function getCategoryBadge(category: CategoryDescriptor) {
           <div
             v-for="(stat, idx) in parsedBenchmarkStats"
             :key="idx"
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-50/80 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-500/20 text-brand-700 dark:text-brand-300 text-xs sm:text-sm font-semibold shadow-sm"
+            class="inline-flex items-center px-3 py-1 rounded-xl bg-brand-50/80 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-500/20 text-brand-700 dark:text-brand-300 text-xs sm:text-sm font-semibold shadow-sm"
           >
-            <Zap class="w-3.5 h-3.5 fill-brand-500 text-brand-500 shrink-0" />
             <span>{{ stat }}</span>
           </div>
         </div>
@@ -498,7 +495,7 @@ function getCategoryBadge(category: CategoryDescriptor) {
         <div class="glass-panel rounded-3xl border border-slate-200/80 dark:border-white/[0.08] max-w-lg w-full max-h-[85dvh] flex flex-col p-5 sm:p-7 shadow-2xl animate-in zoom-in-95 overflow-hidden">
           <div class="flex items-center justify-between shrink-0 mb-4">
             <div class="flex items-center gap-2 font-black text-base sm:text-lg text-slate-900 dark:text-white">
-              <Sparkles class="w-5 h-5 text-brand-500" />
+              <Lightbulb class="w-5 h-5 text-brand-500" />
               <span>{{ $t('insights.generate_modal_title') }}</span>
             </div>
             <button

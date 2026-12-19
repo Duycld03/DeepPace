@@ -14,7 +14,6 @@ import {
   AlertTriangle,
   Check,
   SlidersHorizontal,
-  Flame,
   Activity,
   Key,
   BarChart3
@@ -658,7 +657,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
                 : 'bg-white dark:bg-canvas-subtle text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.08]'
             ]"
           >
-            <Flame class="w-3.5 h-3.5" :class="selectedUrgency === 'due' ? 'text-white' : 'text-amber-500'" />
+            <Clock class="w-3.5 h-3.5" :class="selectedUrgency === 'due' ? 'text-white' : 'text-amber-500'" />
             <span>{{ $t('review.quick_filter_due') }} ({{ reviewStore.totalCardsDue }})</span>
           </button>
           <button
@@ -724,7 +723,7 @@ useEventListener(typeof window !== 'undefined' ? window : null, 'keydown', handl
           </div>
 
           <!-- Cards Bento Grid -->
-          <div v-else-if="displayedCards.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+          <div v-else-if="displayedCards.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
             <FlashcardBentoCard
               v-for="card in displayedCards"
               :key="card.id"

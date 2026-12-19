@@ -1,4 +1,4 @@
-# 🚀 DeepPace — Active Recall & Deliberate Practice Platform
+# DeepPace — Active Recall & Deliberate Practice Platform
 
 [![Live Production](https://img.shields.io/badge/Live-deeppace.mersly.com-10b981?style=flat-square&logo=nginx&logoColor=white)](https://deeppace.mersly.com)
 [![Backend](https://img.shields.io/badge/.NET%2010-ASP.NET%20Core-512bd4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -14,14 +14,14 @@ An open, tech-agnostic active recall and deliberate practice platform for docume
 
 ---
 
-## 🎯 Project Overview
+## Project Overview
 
 DeepPace solves the two most critical challenges in deep learning and knowledge retention:
 1. **Daily Practice from Real Documentation:** Curated 3–5 minute reading slices extracted directly from authoritative sources (*Microsoft Learn, PostgreSQL 17 Internals, Vue 3 / Nuxt 4 Docs, Designing Data-Intensive Applications, CLR via C#*) with key takeaways, inline AI explanations, and IDE-grade Shiki syntax highlighting.
 2. **Active Recall & Decision Drills:** Daily decision drills with multiple-choice trade-off evaluations, instant verification, and in-depth architectural explanations.
 ---
 
-## 🏗️ Architecture & Technology Stack
+## Architecture & Technology Stack
 
 ```
 DeepPace (Clean Architecture)
@@ -45,10 +45,10 @@ DeepPace (Clean Architecture)
 | **Identity & Security** | **JWT + Rotating Refresh Tokens + Email OTP** | PBKDF2 password hashing (16-byte salt, 100,000 SHA-256 iterations), OTP-verified email registration & password reset (SMTP transactional email), refresh-token family rotation with reuse detection, opt-in 30-day "Remember Me" persistence, Google OAuth 2.0 |
 ---
 
-## 🌟 Comprehensive Feature Set
+## Comprehensive Feature Set
 
-> 📖 **Feature Specifications & Capabilities:** See [openspec/specs/](openspec/specs/)
-### 💡 Key Retention & Architecture Highlights
+> **Feature Specifications & Capabilities:** See [openspec/specs/](openspec/specs/)
+### Key Retention & Architecture Highlights
 - **Multi-Engine Audio Narration (TTS):** Auto tries System Web Speech, then Google Cloud, then Local Web Worker synthesis through ONNX Runtime Web / Transformers.js. Local models load only when requested; offline reuse requires all necessary model/audio resources to remain cached. Browser voice discovery and synthesis startup are not guaranteed zero-latency operations.
 - **Interactive 2D & 3D Knowledge Graph:** Personal associative knowledge cosmos rendered with 2D Canvas & 3D WebGL (Three.js), projecting real-time relational connections between user books, slices, highlights, and flashcards anchored to architectural pillars in a single PostgreSQL query pass.
 - **Web Push Notifications (VAPID):** Real-time browser push notifications for Morning Curriculum (08:00) and Streak Preservation (20:00) with automatic IANA timezone detection and Brave browser guidance.
@@ -58,25 +58,25 @@ DeepPace (Clean Architecture)
 - **Decluttered Profile & Centralized Settings:** Clean separation between personal identity/career track (`/profile`) and system preferences/notifications (`/settings`).
 
 
-### 1. 🏠 Daily Focus Hub (`/today`)
+### 1. Daily Focus Hub (`/today`)
 - **Daily Doc Slice & Pacer Bar:** Curated 3–5 minute excerpt from official docs preserving original source language with structured takeaways, reading progress metrics, calendar day change auto-advance, and 1-click active book switching dropdown.
 - **Integrated Audio Narration Player:** Shared System-first Auto player with seekable cached Cloud/Local audio, sleep timer, and engine-local listening restoration. Audio completion never advances or completes a Today drill.
 - **Bilingual Resilient AI Explainer:** Highlight any complex technical term or sentence to get instant popover explanation localized to your language, powered by DOM context window extraction (±300 characters), responsive non-wrapping layout, and HTTP 500 translation resilience with instant retry button (backed by `TermExplanationCaches`).
 - **Decision Drills:** Real-world trade-off decision drills with instant option grading, trade-off analysis, and deep-dive explanations.
 - **JIT Look-Ahead Buffer:** Background pre-generation service keeping 3 decision drills ahead using Gemini 3.6 Flash with resilient 6-second timeout fallback.
 - **Streak & Freeze Retention:** Automatic streak incrementing, longest streak tracking, effective streak decay calculation, and monthly streak freeze credits.
-### 2. 🗺️ Chapter Milestone & Technical Roadmap (`/roadmap`)
+### 2. Chapter Milestone & Technical Roadmap (`/roadmap`)
 - **Core Pillars & Custom Track:** Frontend & Browser Internals, .NET 10 & C# 13 Runtime Internals, PostgreSQL 17 Storage Engine, Distributed Systems Architecture, or your active custom technical book.
 - **Skill Tree & Milestone Progression:** Chapter-level milestone progression with live slice indicators, completed slice counters, and sprint progress tracking.
 - **Direct Navigation:** Jump directly into any unlocked slice or milestone focus topic and challenge.
 
-### 3. 🧠 Spaced Repetition Flashcards (`/review`)
+### 3. Spaced Repetition Flashcards (`/review`)
 - **SuperMemo SM-2 Engine:** Strict mathematical intervals ($EF \in [1.30, 2.50]$, progression intervals $I_1=1, I_2=6, I_n = I_{n-1} \times EF$).
 - **Interactive 3D Cards:** Smooth flip animation between prompt/question and model architecture answer.
 - **4 Quality Grades:** *Again (0)*, *Hard (3)*, *Good (4)*, *Easy (5)* with real-time next review queue calculations.
 - **1-Click Flashcard from Highlights:** Convert highlighted technical passages from `/notes` or `/read/[bookId]` into spaced repetition cards with automatic question-answer synthesis, backend idempotency, and deduplication (`SourceType = 'Highlight'`).
 
-### 4. 📚 Technical Library & Document Ingestion (`/library`)
+### 4. Technical Library & Document Ingestion (`/library`)
 - **3-Tab Modern Ingestion Modal:**
   - **Markdown Tab:** Paste raw technical notes and auto-slice by markdown headings (`#`, `##`).
   - **Async PDF Ingestion Tab:** Upload large technical books, cheatsheets, and slides up to **300 MB (8,000+ pages)** with zero-LOH disk spooling, asynchronous Channels queue, native PDF Bookmarks/Outline tree chapter extraction, and real-time polling progress.
@@ -87,7 +87,7 @@ DeepPace (Clean Architecture)
   - **Committed Query Contract:** URL query state synchronization (`tab`, `category`, `search`, `language`, `sourceType`, `page`) with Enter-to-commit search, clear button (`✕`), and category reset.
   - **Independent Publication vs Processing State:** Ingestion status (`Ready`, `Processing`, `Failed`) is strictly decoupled from publication visibility (`Published`, `Hidden`, `Draft`). Adopting a curated book creates an independent personal copy that remains readable even if the catalog entry is subsequently hidden.
 - **Document Management:** Safe soft-deletion with cascading chunk cleanup.
-### 5. 📖 Immersive Book Reader (`/read/[bookId]`)
+### 5. Immersive Book Reader (`/read/[bookId]`)
 - **Table of Contents Sidebar:** Real-time chapter navigation, active slice indicator, and reading completion status.
 - **Multi-Engine Audio Narration:** Two-row, panel-width-aware controls for Auto or explicit System/Cloud/Local preferences, playback speed, seeking, sleep timer, and cached audio. Compact panels keep icon controls accessible by name and retain the active sleep countdown. Engine changes restart the current slice from the beginning rather than transferring timestamps.
 - **Safe Audio Continuation:** Only genuine whole-slice completion can auto-advance the standalone reader. The next slice's full content must be ready and its destination-specific playback permission must still be valid; Pause cancels a waiting handoff without replaying the completed slice. Same-book slice-query changes preserve the live player while external slice URLs still select the requested content. Audio never advances or completes a Today drill.
@@ -96,33 +96,33 @@ DeepPace (Clean Architecture)
 - **Floating Selection Toolbar:** 1-click AI Explanation with Gemini, text highlighting, 1-click SM-2 flashcard creation, and clipboard copying.
 - **Markdown Knowledge Export:** 1-click export of book chapters, executive summaries, takeaways, and user highlights with Obsidian/Logseq YAML frontmatter.
 
-### 6. ✨ Infinite Tech Insights Feed (`/insights`)
+### 6. Infinite Tech Insights Feed (`/insights`)
 - **Bite-Sized Architectural Lessons:** Curated feed of Anti-Patterns vs Idiomatic Solutions across C#, Rust, Go, Python, TypeScript, Vue 3, and PostgreSQL.
 - **Under-The-Hood Mechanics:** Memory layouts, lock contention, compiler lowerings, and OS syscalls with benchmark statistics.
-- **Database-Persisted Bookmarks:** Save important lessons with real-time bookmark toggle and "🔖 Đã Lưu" filter view.
+- **Database-Persisted Bookmarks:** Save important lessons with real-time bookmark toggle and "Đã Lưu" filter view.
 - **Multimodal AI Synthesis:** Generate on-demand, deep-dive insights on any custom technology or topic using Gemini 3.6 Flash.
 - **Keyboard Navigation:** Fast card flipping using `[Space]`, `[→]`, and `[←]` keys.
 
-### 7. 🖍️ Architectural Highlights & Saved Insights Hub (`/notes`)
+### 7. Architectural Highlights & Saved Insights Hub (`/notes`)
 - **2-Tab Knowledge Base:**
-  - **🔖 Saved Insights:** Manage all bookmarked technical insights with summaries, fast jump links, and unbookmarking.
-  - **🖍️ Reading Highlights:** Centralized archive of all highlighted quotes categorized by book and chapter with custom reflections and tagging.
+  - **Saved Insights:** Manage all bookmarked technical insights with summaries, fast jump links, and unbookmarking.
+  - **Reading Highlights:** Centralized archive of all highlighted quotes categorized by book and chapter with custom reflections and tagging.
 - **Production Confirmation Modals:** Sleek, accessible delete and unbookmark confirmation dialogs (Zero native browser popups).
 - **1-Click Flashcard Creation:** Generate spaced repetition cards directly from saved highlights with Gemini active recall prompt synthesis.
 - **Markdown Knowledge Export:** Export complete book notes, chapter reflections, and tagged highlights formatted for second-brain tools.
 
-### 8. 🕸️ Interactive Associative Knowledge Graph (`/graph`)
+### 8. Interactive Associative Knowledge Graph (`/graph`)
 - **2D Canvas & 3D WebGL Visualization:** High-performance personal knowledge cosmos rendered with Three.js (`3d-force-graph`) and 2D Cytoscape visualizers with particle-pulse edge streams and smooth orbit controls.
 - **Relational Knowledge Extraction:** Single-pass PostgreSQL 17 query projection (`GET /api/v1/graph`) linking user flashcards, highlights, and document slices to the 5 Core Architectural Pillars without auxiliary graph databases.
 - **Interactive Telemetry & Navigation:** Category filtering, node search with auto-centering camera fly-to animation, and 1-click navigation bridges directly into Reader slices and Flashcards.
 
-### 9. 🎯 Reflex Practice & Mastery Arena (`/quiz`)
+### 9. Reflex Practice & Mastery Arena (`/quiz`)
 - **High-Speed AI Quiz Synthesis:** Generate 5 or 10 real-world reflex practice questions across mastery depth stages (Foundation to Mastery) in under 5 seconds with Gemini 3.6 Flash.
 - **Interactive Arena & Mistake Review:** Timed scenario questions with instant option grading, detailed markdown architectural explanations, and 1-click mistake retry sessions.
 - **Spaced Repetition Mastery:** Automatically tracks user progress in PostgreSQL. Questions are marked as `Mastered` after 2 consecutive correct submissions.
 - **Weak Topics Analysis:** Aggregated analytics dashboard tracking accuracy rate, mastered cards, and ranking weakest vs strongest study topics.
 
-### 10. 🛡️ User Profile, Centralized Settings & Hybrid Auth (`/login`, `/profile`, `/settings`)
+### 10. User Profile, Centralized Settings & Hybrid Auth (`/login`, `/profile`, `/settings`)
 - **Decluttered Profile & Centralized Settings:** Clean separation between personal identity/career track (`/profile`) and system preferences/notifications (`/settings`).
 - **OTP-Verified Email Registration:** No account is created until a 6-digit email verification code is confirmed (10-minute expiry, hashed & single-use, 5-attempt limit, 60-second resend cooldown).
 - **Standard Email/Password:** Secure PBKDF2 hashing with 16-byte random salt and 100,000 SHA-256 iterations.
@@ -134,12 +134,12 @@ DeepPace (Clean Architecture)
 - **Global Toast Notification System:** Non-blocking, glassmorphic top-right toast alerts for all user actions.
 - **Bilingual & Dual Theme:** 100% Vietnamese (`vi-VN`) & English (`en-US`) parity with Dark/Light mode support.
 
-### 11. 🔔 Web Push Notifications & Retention Hub (`/settings`)
+### 11. Web Push Notifications & Retention Hub (`/settings`)
 - **Web Push Notifications (VAPID):** Real-time browser push notifications for Morning Curriculum (08:00) and Streak Preservation (20:00) with automatic IANA timezone detection and Brave browser guidance.
 - **Multi-Device Sync:** Persistent endpoint subscriptions stored in `UserPushSubscriptions` with automatic device cleanup and test dispatch validation.
 ---
 
-## ⚡ Quick Start (Local Development)
+## Quick Start (Local Development)
 
 ### Prerequisites
 - [Docker & Docker Compose](https://www.docker.com/) (PostgreSQL 17 + `pgvector`)
@@ -208,7 +208,7 @@ Run the fullstack development environment with all services wired:
 
 ---
 
-## 🧪 Testing & Verification
+## Testing & Verification
 
 ### Verification Commands
 
@@ -251,7 +251,7 @@ Static analysis and quality gate tooling changes do not remediate operational se
 
 ---
 
-## 📖 Architecture & Developer Documentation
+## Architecture & Developer Documentation
 
 | Document | Description |
 |---|---|
@@ -261,7 +261,7 @@ Static analysis and quality gate tooling changes do not remediate operational se
 | [**`DeepPace.Domain/Entities/`**](backend/src/DeepPace.Domain/Entities/) | Executable domain models, EF Core migrations, and pgvector schema definitions. |
 ---
 
-## 🚢 VPS Production Deployment & Database Migration
+## VPS Production Deployment & Database Migration
 
 ### 1. Production `.env` Configuration
 On the production host, configure `.env` based on `.env.example`:
@@ -341,5 +341,5 @@ The reusable local audio-QA learner credentials are kept only in the gitignored 
 
 Behavioral requirements and migration specifications are defined in OpenSpec. The repository slug, checkout/VPS paths, compatibility hosts and database restoration resource names keep their actual operational identities.
 
-## 📜 License
+## License
 MIT License. Built for lifelong learners, knowledge workers, and builders pursuing deliberate practice and lasting mastery.

@@ -650,7 +650,7 @@ async function handleSaveEditBook() {
             <div
               v-for="book in libraryStore.books"
               :key="book.id"
-              class="p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-canvas-subtle hover:border-brand-500/40 transition-all flex flex-col justify-between space-y-4 shadow-sm"
+              class="p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-canvas-subtle hover:border-brand-500/40 transition-all h-full flex flex-col justify-between space-y-4 shadow-sm"
             >
               <div class="flex flex-col flex-1 space-y-2">
                 <div class="flex items-center justify-between gap-2 mb-1">
@@ -663,9 +663,11 @@ async function handleSaveEditBook() {
                   </span>
                 </div>
 
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
-                  {{ book.title }}
-                </h3>
+                <div class="min-h-[2.75rem]">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                    {{ book.title }}
+                  </h3>
+                </div>
 
                 <p v-if="book.authorOrSourceUrl" class="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
                   {{ book.authorOrSourceUrl }}

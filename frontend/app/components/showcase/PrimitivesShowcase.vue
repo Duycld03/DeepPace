@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Search, Plus, Trash2, Settings2, Flame } from 'lucide-vue-next'
+import { Search, Plus, Trash2, Settings2 } from 'lucide-vue-next'
 import AppSelect from '~/components/common/AppSelect.vue'
 import AppTimePicker from '~/components/common/AppTimePicker.vue'
 
@@ -126,9 +126,8 @@ const tabs = [
           Senior
         </span>
         <span
-          class="inline-flex items-center gap-1 rounded-full border border-streak-amber/30 bg-streak-amber/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-streak-amber"
+          class="inline-flex items-center rounded-full border border-streak-amber/30 bg-streak-amber/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-streak-amber"
         >
-          <Flame class="h-3.5 w-3.5" :stroke-width="2" />
           +10 Pts
         </span>
       </div>

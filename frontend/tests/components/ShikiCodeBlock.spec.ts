@@ -4,7 +4,7 @@ import ShikiCodeBlock from '~/components/common/ShikiCodeBlock.vue'
 
 describe('ShikiCodeBlock.vue', () => {
   it('correctly detects C# for CQRS / LINQ queries with EF Core and Select/DbContext', () => {
-    const csharpCode = `// ✅ SENIOR PATTERN: CQRS / Feature-based Query sử dụng trực tiếp DbContext với Projection
+    const csharpCode = `// SENIOR PATTERN: CQRS / Feature-based Query sử dụng trực tiếp DbContext với Projection
 public record GetUsersQuery : IRequest<List<UserDto>>;
 
 public class GetUsersHandler : IRequestHandler<GetUsersQuery, List<UserDto>>
@@ -49,7 +49,7 @@ public class GetUsersHandler : IRequestHandler<GetUsersQuery, List<UserDto>> {
   })
 
   it('correctly detects PostgreSQL / SQL for SQL DDL and DML statements', () => {
-    const sqlCode = `-- ✅ SENIOR PATTERN: Leave 15% page headroom for in-page HOT updates
+    const sqlCode = `-- SENIOR PATTERN: Leave 15% page headroom for in-page HOT updates
 CREATE TABLE user_sessions (
     id UUID PRIMARY KEY,
     last_seen_at TIMESTAMPTZ,

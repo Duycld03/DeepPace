@@ -45,7 +45,7 @@ const languageBadge = computed(() => {
 </script>
 
 <template>
-  <div class="glass-card flex flex-col justify-between p-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-500/30 transition-all duration-200 shadow-sm hover:shadow-md bg-white dark:bg-canvas-subtle/80">
+  <div class="glass-card h-full flex flex-col justify-between p-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-500/30 transition-all duration-200 shadow-sm hover:shadow-md bg-white dark:bg-canvas-subtle/80">
     <div class="space-y-3.5">
       <!-- Badge Row -->
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -70,12 +70,16 @@ const languageBadge = computed(() => {
 
       <!-- Title & Description -->
       <div class="space-y-1.5">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
-          {{ document.title }}
-        </h3>
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
-          {{ document.description }}
-        </p>
+        <div class="min-h-[2.75rem]">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+            {{ document.title }}
+          </h3>
+        </div>
+        <div class="min-h-[4.25rem]">
+          <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+            {{ document.description }}
+          </p>
+        </div>
       </div>
 
       <!-- Attribution & Source -->
