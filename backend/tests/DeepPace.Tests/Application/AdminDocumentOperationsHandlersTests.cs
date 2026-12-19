@@ -47,7 +47,7 @@ public class AdminDocumentOperationsHandlersTests : IDisposable
         var admin = new User
         {
             Id = _adminUserId,
-            Email = "admin@techdaily.local",
+            Email = "admin@deeppace.local",
             Name = "Admin User",
             Status = AccountStatus.Active,
             RoleId = RoleDefaults.AdminRoleId
@@ -56,7 +56,7 @@ public class AdminDocumentOperationsHandlersTests : IDisposable
         var learner = new User
         {
             Id = _learnerUserId,
-            Email = "learner@techdaily.local",
+            Email = "learner@deeppace.local",
             Name = "Learner User",
             Status = AccountStatus.Active,
             RoleId = RoleDefaults.LearnerRoleId

@@ -54,7 +54,6 @@ services:
       Authentication__Google__ClientId: "${GOOGLE_CLIENT_ID}"
       Cors__AllowedOrigins__0: "${CORS_ALLOWED_ORIGINS:-https://deeppace.mersly.com}"
       Cors__AllowedOrigins__1: "https://deeppace.duckdns.org"
-      Cors__AllowedOrigins__2: "https://techdaily.duckdns.org"
       # Low-Memory .NET 10 Runtime Invariants
       DOTNET_gcServer: "0"
       DOTNET_GCHeapHardLimit: "201326592"

@@ -87,9 +87,7 @@ function stateForSession(session, locale = 'en', theme = 'light', refreshOnly = 
       cookie('i18n_redirected', locale),
       ...(!session || refreshOnly ? [] : [
         cookie('deeppace_token', session.token),
-        cookie('deeppace_user', encodeURIComponent(JSON.stringify(session.user))),
-        cookie('techdaily_token', session.token),
-        cookie('techdaily_user', encodeURIComponent(JSON.stringify(session.user)))
+        cookie('deeppace_user', encodeURIComponent(JSON.stringify(session.user)))
       ]),
       ...(session?.refreshToken ? [cookie('refreshToken', session.refreshToken)] : [])
     ],
@@ -99,9 +97,7 @@ function stateForSession(session, locale = 'en', theme = 'light', refreshOnly = 
         { name: 'nuxt-color-mode', value: theme },
         ...(!session || refreshOnly ? [] : [
           { name: 'deeppace_token', value: session.token },
-          { name: 'deeppace_user', value: JSON.stringify(session.user) },
-          { name: 'techdaily_token', value: session.token },
-          { name: 'techdaily_user', value: JSON.stringify(session.user) }
+          { name: 'deeppace_user', value: JSON.stringify(session.user) }
         ])
       ]
     }]

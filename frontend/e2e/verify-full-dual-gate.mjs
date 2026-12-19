@@ -49,16 +49,12 @@ try {
       await context.addCookies([
         { name: 'deeppace_token', value: learnerAuth.token, domain: 'localhost', path: '/' },
         { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(learnerAuth.user)), domain: 'localhost', path: '/' },
-        { name: 'techdaily_token', value: learnerAuth.token, domain: 'localhost', path: '/' },
-        { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(learnerAuth.user)), domain: 'localhost', path: '/' },
         { name: 'i18n_redirected', value: locale, domain: 'localhost', path: '/' }
       ])
       const page = await context.newPage()
       await page.addInitScript(({ token, user }) => {
         localStorage.setItem('deeppace_token', token)
         localStorage.setItem('deeppace_user', JSON.stringify(user))
-        localStorage.setItem('techdaily_token', token)
-        localStorage.setItem('techdaily_user', JSON.stringify(user))
       }, { token: learnerAuth.token, user: learnerAuth.user })
 
       // 1. My Library
@@ -135,16 +131,12 @@ try {
       await context.addCookies([
         { name: 'deeppace_token', value: adminAuth.token, domain: 'localhost', path: '/' },
         { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(adminAuth.user)), domain: 'localhost', path: '/' },
-        { name: 'techdaily_token', value: adminAuth.token, domain: 'localhost', path: '/' },
-        { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(adminAuth.user)), domain: 'localhost', path: '/' },
         { name: 'i18n_redirected', value: locale, domain: 'localhost', path: '/' }
       ])
       const page = await context.newPage()
       await page.addInitScript(({ token, user }) => {
         localStorage.setItem('deeppace_token', token)
         localStorage.setItem('deeppace_user', JSON.stringify(user))
-        localStorage.setItem('techdaily_token', token)
-        localStorage.setItem('techdaily_user', JSON.stringify(user))
       }, { token: adminAuth.token, user: adminAuth.user })
 
       await page.goto('http://localhost:3000/admin/documents', { waitUntil: 'networkidle' })

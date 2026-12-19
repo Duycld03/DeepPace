@@ -38,8 +38,6 @@ function createStorageState(locale = 'vi') {
   return {
     cookies: [
       cookie('i18n_redirected', locale),
-      cookie('techdaily_token', session.token),
-      cookie('techdaily_user', encodeURIComponent(JSON.stringify(session.user))),
       cookie('deeppace_token', session.token),
       cookie('deeppace_user', encodeURIComponent(JSON.stringify(session.user)))
     ],
@@ -47,8 +45,6 @@ function createStorageState(locale = 'vi') {
       origin: new URL(targetUrl).origin,
       localStorage: [
         { name: 'nuxt-color-mode', value: 'dark' },
-        { name: 'techdaily_token', value: session.token },
-        { name: 'techdaily_user', value: JSON.stringify(session.user) },
         { name: 'deeppace_token', value: session.token },
         { name: 'deeppace_user', value: JSON.stringify(session.user) }
       ]

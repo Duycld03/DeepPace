@@ -45,8 +45,6 @@ async function runForViewport(width, height, deviceLabel) {
     })
 
     await context.addCookies([
-      { name: 'techdaily_token', value: token, domain: 'localhost', path: '/' },
-      { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(user)), domain: 'localhost', path: '/' },
       { name: 'deeppace_token', value: token, domain: 'localhost', path: '/' },
       { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(user)), domain: 'localhost', path: '/' },
       { name: 'i18n_redirected', value: locale, domain: 'localhost', path: '/' }

@@ -5,7 +5,6 @@
 # Issues or expands a multi-domain SAN SSL certificate covering:
 #   - deeppace.mersly.com (Primary canonical domain)
 #   - deeppace.duckdns.org (Legacy SAN + certificate lineage name)
-#   - techdaily.duckdns.org (Legacy SAN)
 # via Certbot webroot mode without downtime.
 # ==============================================================================
 
@@ -24,7 +23,6 @@ log_error() { echo -e "${RED}❌ [ERROR]${NC} $1"; }
 
 PRIMARY_DOMAIN="deeppace.mersly.com"
 LEGACY_PRIMARY_DOMAIN="deeppace.duckdns.org"
-SECONDARY_DOMAIN="techdaily.duckdns.org"
 CERT_NAME="deeppace.duckdns.org"
 WEBROOT_PATH="/var/www/certbot"
 EMAIL="${CERTBOT_EMAIL:-admin@deeppace.mersly.com}"
@@ -71,7 +69,6 @@ check_dns() {
 
 check_dns "${PRIMARY_DOMAIN}"
 check_dns "${LEGACY_PRIMARY_DOMAIN}"
-check_dns "${SECONDARY_DOMAIN}"
 
 # 2. Check Certbot Installation
 log_info "2. Verifying Certbot installation..."
@@ -88,7 +85,7 @@ if [ ! -d "${WEBROOT_PATH}" ]; then
 fi
 
 # 4. Execute Certbot Multi-Domain SAN Issuance / Expansion
-log_info "4. Issuing/expanding multi-domain certificate for ${PRIMARY_DOMAIN}, ${LEGACY_PRIMARY_DOMAIN}, and ${SECONDARY_DOMAIN}..."
+log_info "4. Issuing/expanding multi-domain certificate for ${PRIMARY_DOMAIN} and ${LEGACY_PRIMARY_DOMAIN}..."
 
 CERTBOT_ARGS=(
   certonly
@@ -96,7 +93,6 @@ CERTBOT_ARGS=(
   -w "${WEBROOT_PATH}"
   -d "${PRIMARY_DOMAIN}"
   -d "${LEGACY_PRIMARY_DOMAIN}"
-  -d "${SECONDARY_DOMAIN}"
   --cert-name "${CERT_NAME}"
   --expand
   --non-interactive
@@ -138,7 +134,7 @@ else
 fi
 
 echo ""
-log_success "Multi-domain SSL setup complete for https://${PRIMARY_DOMAIN}, https://${LEGACY_PRIMARY_DOMAIN}, and https://${SECONDARY_DOMAIN}!"
+log_success "Multi-domain SSL setup complete for https://${PRIMARY_DOMAIN} and https://${LEGACY_PRIMARY_DOMAIN}!"
 
 if [ "${CLEANUP_SELF}" != "true" ]; then
   echo ""

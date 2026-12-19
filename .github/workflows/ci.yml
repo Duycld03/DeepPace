@@ -170,7 +170,7 @@ jobs:
           script: |
             set -e
             echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-            cd ~/techdaily || cd /home/${{ secrets.VPS_USERNAME }}/techdaily
+            cd ~/DeepPace || cd /home/${{ secrets.VPS_USERNAME }}/DeepPace
             git fetch origin main
             git reset --hard origin/main
             for i in 1 2 3 4 5; do

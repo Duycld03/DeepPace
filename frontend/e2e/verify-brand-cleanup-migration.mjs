@@ -13,7 +13,7 @@ if (!fs.existsSync(screenshotsDir)) {
 // Read E2E admin credentials from .env
 const envPath = fs.existsSync(path.resolve(__dirname, '../../.env'))
   ? path.resolve(__dirname, '../../.env')
-  : '/home/duycld03/workspace/techdaily/.env'
+  : '/home/duycld03/workspace/DeepPace/.env'
 const envContent = fs.readFileSync(envPath, 'utf8')
 const email = envContent.match(/E2E_PROD_EMAIL=(.*)/)?.[1]?.trim()
 const password = envContent.match(/E2E_PROD_PASSWORD=(.*)/)?.[1]?.trim()

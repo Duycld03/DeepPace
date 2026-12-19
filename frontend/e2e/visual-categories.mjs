@@ -169,8 +169,6 @@ async function main() {
       await context.addCookies([
         { name: 'deeppace_token', value: token, url: 'http://localhost:3333/' },
         { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
-        { name: 'techdaily_token', value: token, url: 'http://localhost:3333/' },
-        { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
         { name: 'i18n_redirected', value: 'en', url: 'http://localhost:3333/' }
       ])
 
@@ -223,8 +221,6 @@ async function main() {
       await context.addCookies([
         { name: 'deeppace_token', value: token, url: 'http://localhost:3333/' },
         { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
-        { name: 'techdaily_token', value: token, url: 'http://localhost:3333/' },
-        { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
         { name: 'i18n_redirected', value: 'vi', url: 'http://localhost:3333/' }
       ])
 
@@ -280,8 +276,6 @@ async function main() {
       await context.addCookies([
         { name: 'deeppace_token', value: token, url: 'http://localhost:3333/' },
         { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
-        { name: 'techdaily_token', value: token, url: 'http://localhost:3333/' },
-        { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
         { name: 'i18n_redirected', value: 'en', url: 'http://localhost:3333/' }
       ])
 
@@ -318,8 +312,6 @@ async function main() {
       await context.addCookies([
         { name: 'deeppace_token', value: token, url: 'http://localhost:3333/' },
         { name: 'deeppace_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
-        { name: 'techdaily_token', value: token, url: 'http://localhost:3333/' },
-        { name: 'techdaily_user', value: encodeURIComponent(JSON.stringify(adminUser)), url: 'http://localhost:3333/' },
         { name: 'i18n_redirected', value: 'vi', url: 'http://localhost:3333/' }
       ])
 

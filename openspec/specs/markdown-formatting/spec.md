@@ -1,7 +1,7 @@
 # markdown-formatting Specification
 
 ## Purpose
-Specification for AI-generated and user-facing Markdown rendering, newline normalization, and code block presentation across TechDaily.
+Specification for AI-generated and user-facing Markdown rendering, newline normalization, and code block presentation across DeepPace.
 
 ## Requirements
 

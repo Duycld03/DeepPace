@@ -242,11 +242,11 @@ During technical article crawling and import, the crawler SHALL resolve all rela
 ---
 
 ### Requirement: Isolated External Link Navigation
-The reader markdown renderer SHALL configure anchor rendering such that all external documentation links automatically include `target="_blank"` and `rel="noopener noreferrer"`. Clicking any external link inside an article slice SHALL open the external reference in a new browser tab without replacing or disrupting the active TechDaily reading session.
+The reader markdown renderer SHALL configure anchor rendering such that all external documentation links automatically include `target="_blank"` and `rel="noopener noreferrer"`. Clicking any external link inside an article slice SHALL open the external reference in a new browser tab without replacing or disrupting the active DeepPace reading session.
 
 #### Scenario: User clicks external reference link in reader pane
 - **WHEN** user clicks on an external documentation link rendered in markdown (e.g. `[DI](https://learn.microsoft.com/...)`)
-- **THEN** the link opens in a separate browser tab with secure `noopener noreferrer` attributes, and the TechDaily reading route `/read/[bookId]` remains open at the current slice.
+- **THEN** the link opens in a separate browser tab with secure `noopener noreferrer` attributes, and the DeepPace reading route `/read/[bookId]` remains open at the current slice.
 
 #### Scenario: In-page anchor navigation
 - **WHEN** user clicks a table-of-contents or anchor link targeting a heading on the same page (e.g. `[Basics](#routing-basics)`)

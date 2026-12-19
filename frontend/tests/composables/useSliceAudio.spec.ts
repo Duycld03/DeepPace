@@ -550,7 +550,7 @@ describe('useSliceAudio', () => {
       Object.defineProperty(window, 'location', {
         value: {
           protocol: 'https:',
-          hostname: 'techdaily.duckdns.org',
+          hostname: 'deeppace.mersly.com',
           port: ''
         },
         writable: true,

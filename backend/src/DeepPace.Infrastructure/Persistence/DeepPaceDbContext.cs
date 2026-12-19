@@ -167,7 +167,7 @@ public class DeepPaceDbContextFactory : Microsoft.EntityFrameworkCore.Design.IDe
     public DeepPaceDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<DeepPaceDbContext>();
-        optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=deeppace_db;Username=deeppace_user;Password=techdaily_password_secret",
+        optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=deeppace_db;Username=deeppace_user;Password=deeppace_password_secret",
             o => o.UseVector());
         return new DeepPaceDbContext(optionsBuilder.Options);
     }

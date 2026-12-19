@@ -1,7 +1,7 @@
 # System Layout Archetypes Specification
 
 ## Purpose
-Defines the three canonical system layout archetypes (`StudioLayout`, `MasterDetailLayout`, and `BoardLayout`) that govern page-level view composition across TechDaily, ensuring responsive viewport bounding, slot-based composability, and balanced engineering cockpit density (8/10) on standard 1080p desktop displays without dead black voids or unconstrained single-column stretching.
+Defines the three canonical system layout archetypes (`StudioLayout`, `MasterDetailLayout`, and `BoardLayout`) that govern page-level view composition across DeepPace, ensuring responsive viewport bounding, slot-based composability, and balanced engineering cockpit density (8/10) on standard 1080p desktop displays without dead black voids or unconstrained single-column stretching.
 
 ## Requirements
 

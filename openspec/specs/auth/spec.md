@@ -318,7 +318,7 @@ The application SHALL fail fast during startup if the `Jwt:Secret` configuration
 The CORS policy SHALL load allowed origins exclusively from configuration (`Cors:AllowedOrigins`). The policy SHALL NOT include localhost or loopback origins unless explicitly listed in the configuration for that environment.
 
 #### Scenario: Production deployment with configured origins
-- **WHEN** the application runs with `Cors:AllowedOrigins` set to `["https://techdaily.duckdns.org"]`
+- **WHEN** the application runs with `Cors:AllowedOrigins` set to `["https://deeppace.mersly.com"]`
 - **THEN** CORS preflight and actual requests from `http://localhost:3000` are rejected
 
 #### Scenario: Development with localhost origins
@@ -333,7 +333,7 @@ The system SHALL guarantee that:
 2. In local development environments executed via `run-dev.sh`, environment variables from `.env` are automatically propagated to the frontend development server process.
 3. The Google Sign-In action SHALL render as a custom-styled button adhering to the Dev-Learning Studio design system (`bg-slate-100 dark:bg-[#202024]`, centered Google SVG icon, localized label) without iframe overlays, clipping containers, or white icon-box rendering anomalies.
 4. Clicking the Google Sign-In button SHALL trigger the OAuth2 account selection popup via `tokenClient.requestAccessToken({ prompt: 'select_account' })`.
-5. The backend endpoint `POST /api/v1/auth/google` SHALL accept both Google OAuth2 Access Tokens (`AccessToken`) and standard JWT ID Tokens (`IdToken`), validating Access Tokens against Google's `userinfo` endpoint and ID Tokens against Google's token signature verifier, returning an authenticated TechDaily session upon verification.
+5. The backend endpoint `POST /api/v1/auth/google` SHALL accept both Google OAuth2 Access Tokens (`AccessToken`) and standard JWT ID Tokens (`IdToken`), validating Access Tokens against Google's `userinfo` endpoint and ID Tokens against Google's token signature verifier, returning an authenticated DeepPace session upon verification.
 6. If neither variable is configured (empty string), the application SHALL NOT initialize Google OAuth2 services with an empty Client ID, preventing `400: invalid_request (Missing required parameter: client_id)` authorization errors.
 
 #### Scenario: Local development environment with GOOGLE_CLIENT_ID defined in .env

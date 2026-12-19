@@ -1,7 +1,7 @@
 # Core Platform Specification
 
 ## Purpose
-Provides the foundational user authentication, user profile management, daily curriculum doc reading slices, scenario challenges, SM-2 spaced repetition engine, document library, and background notification dispatches for the TechDaily platform.
+Provides the foundational user authentication, user profile management, daily curriculum doc reading slices, scenario challenges, SM-2 spaced repetition engine, document library, and background notification dispatches for the DeepPace platform.
 
 ## Requirements
 
@@ -614,7 +614,7 @@ All user modifications to notification reminder timing and timezone detection SH
 - **AND** displays a success toast confirmation to the user.
 
 ### Requirement: Zero-Repo-Footprint Live Production E2E Verification
-The platform verification harness SHALL support running live end-to-end headless browser test suites against the production deployment (`https://techdaily.duckdns.org`) using an ephemeral runner outside the git repository (`/tmp/techdaily-live-e2e.mjs`) leveraging host pre-cached Chromium binaries without committing test scripts, configuration files, or temporary artifacts to the source repository.
+The platform verification harness SHALL support running live end-to-end headless browser test suites against the production deployment (`https://deeppace.mersly.com`) using an ephemeral runner outside the git repository (`/tmp/deeppace-live-e2e.mjs`) leveraging host pre-cached Chromium binaries without committing test scripts, configuration files, or temporary artifacts to the source repository.
 
 The test suite SHALL validate critical production user journeys including:
 1. **S1:** Authentication & Navigation Shell
@@ -624,14 +624,14 @@ The test suite SHALL validate critical production user journeys including:
 5. **S5:** Decluttered Profile Form Save (absence of schedule inputs, absence of settings link, pure identity payload)
 
 #### Scenario: Live execution of end-to-end critical journey test suite
-- **WHEN** the ephemeral test runner is invoked from `/tmp/techdaily-live-e2e.mjs` against `https://techdaily.duckdns.org`
+- **WHEN** the ephemeral test runner is invoked from `/tmp/deeppace-live-e2e.mjs` against `https://deeppace.mersly.com`
 - **THEN** it executes scenarios S1 through S5 in headless Chromium resolved from host caches
 - **AND** captures timestamped logs and failure screenshots in `/tmp/` upon any assertion failure
-- **AND** generates an execution summary report in `/tmp/techdaily-live-e2e-report.json`.
+- **AND** generates an execution summary report in `/tmp/deeppace-live-e2e-report.json`.
 
 #### Scenario: Repository cleanliness after live verification execution
 - **WHEN** the live E2E test execution finishes (either passing or failing)
-- **THEN** `git status` in the TechDaily repository demonstrates zero untracked test scripts, zero modified application files, and zero temporary test artifacts.
+- **THEN** `git status` in the DeepPace repository demonstrates zero untracked test scripts, zero modified application files, and zero temporary test artifacts.
 
 ### Requirement: Resilient Test Push Dispatch & Standardized Error Contracts
 The endpoint `POST /api/v1/notifications/push/test` SHALL isolate push delivery errors per subscription, automatically purge expired endpoints, update `User.IsPushEnabled = false` when all endpoints are pruned, and return standardized machine-readable envelopes (`code`, `error`, `details`) with `sent`, `total`, and `stalePurged` metrics.
@@ -739,7 +739,7 @@ The platform SHALL maintain specifications, business constraints, and acceptance
 
 #### Scenario: Executable contracts serve as database and API truth
 - **WHEN** an engineer or agent inspects endpoint signatures or data models
-- **THEN** strongly-typed code in `TechDaily.Api/Endpoints/`, OpenAPI/Swagger specifications, EF Core Entity models, and database migrations serve as the definitive, executable implementation contracts.
+- **THEN** strongly-typed code in `DeepPace.Api/Endpoints/`, OpenAPI/Swagger specifications, EF Core Entity models, and database migrations serve as the definitive, executable implementation contracts.
 
 ### Requirement: Dev-Learning Studio Design System & Navigation Shell
 The web frontend SHALL implement the **Dev-Learning Studio** visual language, replacing default Nuxt/VitePress documentation styles with a neutral obsidian dark-mode-first aesthetic, Deep Iris Violet branding, translucent hairline borders, decluttered glassmorphic surface elevations, and a keyboard-driven command navigation shell following the 60-30-10 color hierarchy:
@@ -761,7 +761,7 @@ The web frontend SHALL implement the **Dev-Learning Studio** visual language, re
 
 4. **Modernized Application Shell & Navigation (Zero-Shift Transitions):**
    - The topbar (`AppHeader.vue`) SHALL feature:
-     - Prominent TechDaily monogram/logo with subtle glowing dot indicator.
+     - Prominent DeepPace monogram/logo with subtle glowing dot indicator.
      - Centered `⌘K Quick Jump` pill trigger button displaying localized placeholder and `⌘K` keyboard badge on desktop viewports.
      - Interactive streak pill displaying the user's active streak count with an amber glow flame icon.
      - Locale switcher (`LocaleSelector.vue`) with smooth `transition-colors` and user profile ring.
@@ -815,7 +815,7 @@ The web frontend SHALL implement the **Dev-Learning Studio** visual language, re
     - All workspace loading states SHALL utilize dedicated `Loader2` spinners (`class="animate-spin"`) with 1.5px stroke weight, eliminating decorative sparkle animations for loading processes.
 
 13. **Studio Native Time Input Architecture (`AppTimePicker.vue`)**:
-    - The application SHALL provide a dedicated `AppTimePicker.vue` component rendering as an in-place native time input (`<input type="time">`) styled according to TechDaily form control standards, eliminating dropdown popovers, floating overlays, and duplicate time displays.
+    - The application SHALL provide a dedicated `AppTimePicker.vue` component rendering as an in-place native time input (`<input type="time">`) styled according to DeepPace form control standards, eliminating dropdown popovers, floating overlays, and duplicate time displays.
     - The input container SHALL adhere to standard input dimensions (`h-11`, `rounded-xl`, `border-slate-200/90 dark:border-white/[0.08]`, `bg-white dark:bg-canvas-subtle`) with an inset 1.5px stroke `Clock` icon on the left.
     - The component SHALL accept `modelValue: string | null | undefined`, sanitize input strings (`HH:mm`), and emit `update:modelValue` and `change` with 24-hour formatted time upon selection.
     - The native calendar/picker indicator icon SHALL remain clickable and adapt cleanly to Dark Mode via invert filter.
@@ -1194,7 +1194,7 @@ The web frontend SHALL integrate `@vueuse/nuxt` to standardize declarative DOM e
 - **THEN** the readiness polling is managed via `useIntervalFn` with bounded retry counts and automatic timer cessation.
 
 ### Requirement: Application Shell Navigation & Brand Logo Routing
-The application shell topbar (`AppHeader.vue`) SHALL provide intuitive, direct navigation back to the user's primary dashboard overview. Clicking the primary TechDaily brand logo and monogram in the top header SHALL navigate to the root Home Bento Dashboard (`/`) rather than an internal practice subroute.
+The application shell topbar (`AppHeader.vue`) SHALL provide intuitive, direct navigation back to the user's primary dashboard overview. Clicking the primary DeepPace brand logo and monogram in the top header SHALL navigate to the root Home Bento Dashboard (`/`) rather than an internal practice subroute.
 
 1. **Brand Identity & Emblem**:
    - The topbar (`AppHeader.vue`) and mobile navigation drawer SHALL render the **Stitch Developer Emblem**:
@@ -1203,10 +1203,10 @@ The application shell topbar (`AppHeader.vue`) SHALL provide intuitive, direct n
      - Inner concentric hairline hexagon for architectural precision.
      - Symmetrical left and right code brackets (`< >`) flanking the core.
      - Central glowing memory nucleus node with soft ambient radial halo.
-   - The brand title SHALL display "TechDaily" with high-contrast gradient text.
+   - The brand title SHALL display "DeepPace" with high-contrast gradient text.
 
 #### Scenario: Brand logo navigation returns user to home dashboard
-- **WHEN** a user clicks the TechDaily brand logo in the top application header (`AppHeader.vue`)
+- **WHEN** a user clicks the DeepPace brand logo in the top application header (`AppHeader.vue`)
 - **THEN** the application navigates to the root Home Bento Dashboard (`/`) instead of `/today`.
 - **AND** the emblem renders the Stitch Developer Emblem with crisp vector lines.
 
@@ -1233,8 +1233,8 @@ The mobile slide-out navigation drawer (`AppHeader.vue`) SHALL provide 100% visu
      - Backdrop and content transitions SHALL use smooth hardware-accelerated animations (`animate-in slide-in-from-left duration-200`).
 
 4. **Brand Header Realignment**:
-   - The drawer header SHALL display the canonical TechDaily brand mark with the Deep Iris Violet gradient: `bg-gradient-to-tr from-brand-600 via-brand-500 to-indigo-400` with white `BookOpen` icon (`w-4 h-4 :stroke-width="1.5"`).
-   - The drawer brand title SHALL render `TechDaily` with the gradient text styling matching the desktop header, and SHALL NOT use hardcoded `"TechDaily Menu"` English text.
+   - The drawer header SHALL display the canonical DeepPace brand mark with the Deep Iris Violet gradient: `bg-gradient-to-tr from-brand-600 via-brand-500 to-indigo-400` with white `BookOpen` icon (`w-4 h-4 :stroke-width="1.5"`).
+   - The drawer brand title SHALL render `DeepPace` with the gradient text styling matching the desktop header, and SHALL NOT use hardcoded `"DeepPace Menu"` English text.
    - The close button (`X`) SHALL provide accessible hover states (`hover:bg-slate-100 dark:hover:bg-canvas-elevated`).
 
 5. **Zero-Shift Active Link Geometry**:
@@ -1264,7 +1264,7 @@ The mobile slide-out navigation drawer (`AppHeader.vue`) SHALL provide 100% visu
 #### Scenario: Mobile drawer displays localized brand header and logout button in Vietnamese
 - **WHEN** a user with locale set to `vi-VN` opens the mobile drawer
 - **THEN** navigation groups render in Vietnamese ("LUYỆN TẬP", "TRI THỨC & GHI NHỚ", "HỆ THỐNG")
-- **AND** the brand header renders "TechDaily" with the primary gradient
+- **AND** the brand header renders "DeepPace" with the primary gradient
 - **AND** the logout button renders localized text ("Đăng xuất") instead of hardcoded English "Log Out".
 
 ### Requirement: Automated VPS Deployment Pipeline & Image Pull Resilience
@@ -1336,7 +1336,7 @@ The web frontend SHALL implement the Dev-Learning Studio visual language with pl
 4. **Natural Viewport Flow**: Primary dashboard and studio views SHALL utilize natural vertical scrolling (`min-h-[calc(100dvh-3.5rem)]`) and SHALL NOT lock container height with `overflow-hidden` on desktop displays, ensuring all widgets remain accessible when viewports are constrained by browser chrome and taskbars.
 
 #### Scenario: Inter font loaded uniformly across operating systems
-- **WHEN** a user accesses TechDaily from any desktop operating system (Windows 11, Linux, macOS)
+- **WHEN** a user accesses DeepPace from any desktop operating system (Windows 11, Linux, macOS)
 - **THEN** the browser loads and renders the `Inter` webfont family with consistent letter spacing, character width, and x-height metrics.
 
 #### Scenario: Interactive controls adhere to UI typography scale
@@ -1582,7 +1582,7 @@ The project repository SHALL mandate strict engineering governance rules codifie
 - **AND** the agent executes local verification before committing or pushing changes.
 
 ### Requirement: Native Time Input Conforming to Studio Design System
-The custom timepicker component (`AppTimePicker.vue`) SHALL render as an in-place native time input (`<input type="time">`) styled according to TechDaily form control standards, eliminating dropdown popovers and duplicate time displays.
+The custom timepicker component (`AppTimePicker.vue`) SHALL render as an in-place native time input (`<input type="time">`) styled according to DeepPace form control standards, eliminating dropdown popovers and duplicate time displays.
 
 1. **In-Place Input Presentation**:
    - The component SHALL render directly in the form layout without triggering floating popovers, dropdowns, or modal dialogs.
@@ -1595,7 +1595,7 @@ The custom timepicker component (`AppTimePicker.vue`) SHALL render as an in-plac
    - The component SHALL support a `disabled` property that renders the input in an inactive, non-interactive state.
 
 3. **Styling & Theme Uniformity**:
-   - The input container SHALL adhere to the standard TechDaily input dimensions: `h-11`, `rounded-xl`, `border-slate-200/90 dark:border-white/[0.08]`, `bg-white dark:bg-canvas-subtle`.
+   - The input container SHALL adhere to the standard DeepPace input dimensions: `h-11`, `rounded-xl`, `border-slate-200/90 dark:border-white/[0.08]`, `bg-white dark:bg-canvas-subtle`.
    - The native calendar/picker indicator icon SHALL remain clickable and adapt cleanly to Dark Mode via invert filter.
 
 #### Scenario: User changes time via native control
@@ -1669,7 +1669,7 @@ The application SHALL serve a high-fidelity scalable vector favicon (`/favicon.s
    - The graphic elements (brackets, hexagon, glowing node) SHALL maintain high contrast against both dark and light browser chrome backgrounds.
 
 #### Scenario: Browser loads site favicon
-- **WHEN** any page of TechDaily is loaded in a web browser
+- **WHEN** any page of DeepPace is loaded in a web browser
 - **THEN** the browser tab displays the Stitch Developer Emblem favicon (`/favicon.svg`).
 - **AND** the icon is crisp and clearly identifiable on both dark and light browser tab bars.
 
@@ -1742,17 +1742,17 @@ The web frontend SHALL operate on the official Nuxt 4 framework runtime (`nuxt: 
 
 ### Requirement: Project Showcase Badge Presentation in Repository Documentation
 The repository `README.md` SHALL feature a standardized Shields.io badge banner immediately beneath the primary document title, matching the portfolio showcase conventions. The banner SHALL display:
-1. Live Production deployment URL badge (`techdaily.duckdns.org`)
+1. Live Production deployment URL badge (`deeppace.mersly.com`)
 2. Backend runtime badge (`ASP.NET Core .NET 10`)
 3. Frontend framework badge (`Nuxt 4 / Vue 3.5`)
 4. Database engine badge (`PostgreSQL 17 (pgvector)`)
 5. CI/CD workflow status badge linked to GitHub Actions
 6. Spec-Driven Development badge linked to OpenSpec
 
-#### Scenario: Developer visits TechDaily GitHub repository
+#### Scenario: Developer visits DeepPace GitHub repository
 - **WHEN** any visitor or reviewer navigates to the root `README.md` of the repository
 - **THEN** the badge row renders without broken links or missing images
-- **AND** clicking the Live badge directs to `https://techdaily.duckdns.org`
+- **AND** clicking the Live badge directs to `https://deeppace.mersly.com`
 - **AND** clicking the CI/CD badge directs to GitHub Actions workflows.
 
 ---
@@ -1822,7 +1822,7 @@ The platform SHALL maintain a canonical environment variable dictionary in `.env
    - Environment variables overriding hierarchical configuration SHALL use .NET-native double-underscore notation (`Section__Key`), binding directly to `IConfiguration` without custom parsers.
    - Database credentials SHALL default to `deeppace_db` and `deeppace_user`.
    - JWT tokens SHALL default to Issuer `"DeepPace"` and Audience `"DeepPaceUsers"`.
-   - Allowed CORS origins SHALL default to `https://deeppace.mersly.com` while retaining `https://deeppace.duckdns.org` and `https://techdaily.duckdns.org` for backward-compatible redirects and migrations.
+   - Allowed CORS origins SHALL default to `https://deeppace.mersly.com` while retaining `https://deeppace.duckdns.org` for backward-compatible redirects and migrations.
 2. **Environment Parity**:
    - The same variable names in `.env` SHALL be used across both local development (sourced by `run-dev.sh`) and VPS production (injected by `docker-compose.prod.yml` and `docker-compose.1gb.yml` via `env_file`).
    - Secrets SHALL NOT be hardcoded in committed application source files or configuration templates.
@@ -1836,7 +1836,7 @@ The platform SHALL maintain a canonical environment variable dictionary in `.env
 #### Scenario: Production compose deploys with DeepPace environment variables
 - **WHEN** the production stack is booted via `docker compose -f docker-compose.prod.yml up` or `docker compose -f docker-compose.1gb.yml up`
 - **THEN** `deeppace_backend_prod` reads secrets from `.env`
-- **AND** ASP.NET Core accepts JWT tokens with Issuer `"DeepPace"` and enforces CORS for `https://deeppace.mersly.com`, `https://deeppace.duckdns.org`, and `https://techdaily.duckdns.org`.
+- **AND** ASP.NET Core accepts JWT tokens with Issuer `"DeepPace"` and enforces CORS for `https://deeppace.mersly.com` and `https://deeppace.duckdns.org`.
 
 ---
 
@@ -1863,30 +1863,19 @@ The production reverse proxy service (`nginx/nginx.conf`) SHALL terminate TLS 1.
 1. **Virtual Host Routing**:
    - HTTP requests on port 80 SHALL redirect non-ACME traffic to HTTPS (`301 Moved Permanently`) targeting `https://deeppace.mersly.com$request_uri`.
    - The ACME challenge directory `/.well-known/acme-challenge/` SHALL be served directly from `/var/www/certbot` over HTTP port 80 to enable automated Let's Encrypt issuance and renewals for all covered domains without downtime.
-   - The HTTPS server blocks SHALL serve `deeppace.mersly.com` as the canonical virtual host and permanently redirect (`301 Moved Permanently`) all requests targeting the legacy domains `deeppace.duckdns.org` and `techdaily.duckdns.org` to `https://deeppace.mersly.com$request_uri`.
+   - The HTTPS server blocks SHALL serve `deeppace.mersly.com` as the canonical virtual host and permanently redirect (`301 Moved Permanently`) all requests targeting the legacy domain `deeppace.duckdns.org` to `https://deeppace.mersly.com$request_uri`.
 2. **Cryptographic Suite & Protocols**:
    - The SSL configuration SHALL restrict protocols to TLSv1.2 and TLSv1.3 with high-cipher strength (`HIGH:!aNULL:!MD5`) and server-side cipher prioritization.
    - HTTP/2 (`http2 on`) SHALL be enabled on port 443 for low-latency asset streaming.
 3. **Cloudflare Proxy Real-IP Restoration & CORS Propagation**:
    - The reverse proxy SHALL trust official Cloudflare IPv4 and IPv6 proxy ranges and restore `$remote_addr` from `CF-Connecting-IP` so rate-limiting zones and access logs evaluate authentic client IPs.
    - The reverse proxy SHALL propagate client host headers (`proxy_set_header Host $host`, `proxy_set_header X-Forwarded-Proto https`) to upstream containers (`frontend:3000` and `backend:5000`).
-   - The production container environments (`docker-compose.prod.yml` and `docker-compose.1gb.yml`) SHALL configure `Cors__AllowedOrigins__0` with fallback `https://deeppace.mersly.com` and retain `https://deeppace.duckdns.org` and `https://techdaily.duckdns.org` as allowed origins during client migration windows.
+   - The production container environments (`docker-compose.prod.yml` and `docker-compose.1gb.yml`) SHALL configure `Cors__AllowedOrigins__0` with fallback `https://deeppace.mersly.com` and retain `https://deeppace.duckdns.org` as an allowed origin during client migration windows.
 
 #### Scenario: User navigates to production domain via HTTPS
 - **WHEN** a client performs an HTTPS handshake to `https://deeppace.mersly.com` (directly or via Cloudflare Full Strict proxy)
-- **THEN** Nginx presents a valid Let's Encrypt SAN certificate covering `deeppace.mersly.com`, `deeppace.duckdns.org`, and `techdaily.duckdns.org`
+- **THEN** Nginx presents a valid Let's Encrypt SAN certificate covering `deeppace.mersly.com` and `deeppace.duckdns.org`
 - **AND** the browser connects securely with zero certificate warnings (`NET::ERR_CERT_COMMON_NAME_INVALID`).
-
-#### Scenario: User navigates to legacy techdaily domain via HTTPS
-- **WHEN** a client sends an HTTPS request to `https://techdaily.duckdns.org/any/path?param=value`
-- **THEN** Nginx completes the TLS handshake without certificate warnings
-- **AND** responds with `HTTP 301 Moved Permanently`
-- **AND** the `Location` header is set to `https://deeppace.mersly.com/any/path?param=value`.
-
-#### Scenario: User navigates to legacy techdaily domain via HTTP
-- **WHEN** a client sends an HTTP request to `http://techdaily.duckdns.org/any/path?param=value`
-- **THEN** Nginx responds with `HTTP 301 Moved Permanently`
-- **AND** the `Location` header is set to `https://deeppace.mersly.com/any/path?param=value`.
 
 #### Scenario: User navigates to legacy deeppace.duckdns.org domain via HTTP or HTTPS
 - **WHEN** a client sends an HTTP or HTTPS request to `deeppace.duckdns.org/any/path?param=value`
@@ -1895,7 +1884,7 @@ The production reverse proxy service (`nginx/nginx.conf`) SHALL terminate TLS 1.
 - **AND** the `Location` header is set to `https://deeppace.mersly.com/any/path?param=value`.
 
 #### Scenario: Certbot executes automated HTTP-01 challenge renewal
-- **WHEN** Certbot initiates an ACME HTTP-01 challenge probe to `http://deeppace.mersly.com/.well-known/acme-challenge/{token}`, `http://deeppace.duckdns.org/.well-known/acme-challenge/{token}`, or `http://techdaily.duckdns.org/.well-known/acme-challenge/{token}`
+- **WHEN** Certbot initiates an ACME HTTP-01 challenge probe to `http://deeppace.mersly.com/.well-known/acme-challenge/{token}` or `http://deeppace.duckdns.org/.well-known/acme-challenge/{token}`
 - **THEN** Nginx responds with `HTTP 200 OK` from `/var/www/certbot` without redirecting to HTTPS
 - **AND** the ACME validation completes successfully.
 

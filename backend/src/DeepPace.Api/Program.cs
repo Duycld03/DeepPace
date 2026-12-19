@@ -175,7 +175,6 @@ builder.Services.AddCors(options =>
             {
                 "https://deeppace.mersly.com",
                 "https://deeppace.duckdns.org",
-                "https://techdaily.duckdns.org",
                 "http://localhost:3000",
                 "http://localhost:5173",
                 "http://127.0.0.1:3000",

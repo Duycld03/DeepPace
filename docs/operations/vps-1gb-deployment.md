@@ -64,8 +64,8 @@ Swap:          2.0Gi          0B       2.0Gi
 
 ### Step 1: Clone Repository & Create `.env`
 ```bash
-git clone https://github.com/duycld03/techdaily.git ~/techdaily
-cd ~/techdaily
+git clone https://github.com/Duycld03/DeepPace.git ~/DeepPace
+cd ~/DeepPace
 
 # Ensure production .env is configured with database credentials, secrets, and Google OAuth
 cp .env.example .env
