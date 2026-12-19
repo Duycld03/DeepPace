@@ -364,30 +364,34 @@ The system SHALL guarantee that:
 - **THEN** the server validates the signature and audience against Google's token validator and returns an authenticated session.
 
 ### Requirement: Responsive Viewport-Bounded Authentication Card
-The authentication surface at `/login` SHALL provide a responsive, viewport-bounded authentication container adhering to the Dev-Learning Studio design system:
+The authentication surface at `/login` SHALL render a minimalist, single-column, viewport-bounded authentication card adhering to the DeepPace design system semantic tokens across both Dark and Light themes:
 
 1. **Card Geometry & Centering**:
-   - The authentication card SHALL be centered horizontally and vertically within the viewport (`min-h-[calc(100dvh-4rem)] flex items-center justify-center p-4`).
-   - The card width SHALL be constrained to `w-full max-w-md` with refined glassmorphic styling (`dark:bg-canvas-subtle/80 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.08] shadow-2xl rounded-3xl`).
-2. **Mode Switcher Zero-Shift Stability**:
-   - Toggling between Login (`authMode === 'login'`) and Registration (`authMode === 'register'`) SHALL execute smoothly without vertical jumping, layout displacement, or browser scrollbar popping.
-   - Mode switcher tabs SHALL utilize pill button styling with high-contrast active highlights (`bg-brand-600 text-white` / `bg-slate-100 dark:bg-canvas-elevated text-slate-600 dark:text-slate-300`).
+   - The authentication card SHALL be centered horizontally and vertically within the viewport (`min-h-dvh flex flex-col items-center justify-center px-4 py-16`).
+   - The card width SHALL be constrained to `w-full max-w-[420px]` using semantic surface tokens (`bg-white dark:bg-canvas-subtle border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-xl`) with no hardcoded dark-only hex palette overrides.
+   - The card header SHALL display the `AppLogo` icon mark only (without adjacent wordmark text) centered above the localized heading and concise subtitle.
+2. **Mode Transitions Without Tabs**:
+   - Switching between `login`, `register`, and `forgot-password` SHALL occur via inline/bottom links with zero horizontal overflow or layout blowout.
+   - In `login` mode, a concise `"Remember me"` checkbox (checked by default) SHALL remain visible above the primary submit button.
 3. **Responsive Input Groups & Touch Targets**:
-   - Form inputs (Email, Password, Name) SHALL enforce minimum 44px touch heights (`py-2.5 sm:py-3`), comfortable leading icon clearance, and high-visibility focus rings (`focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20`).
-   - Form submit buttons and third-party Google OAuth buttons SHALL span 100% width with clear loading indicators during async credentials verification.
+   - Form inputs (Email, Password, Name, Confirm Password, OTP) and primary action buttons SHALL enforce minimum 44px touch heights (`h-11` / `min-h-[44px]`), body/input sizing of at least `text-sm` on mobile and `text-base` on desktop, and clear focus rings (`focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20`).
 4. **Consistent Password Visibility Toggle Focus Styling**:
-   - Password and Confirm Password visibility toggle buttons SHALL maintain consistent vertically centered positioning (`top-1/2 -translate-y-1/2 right-3.5`).
+   - Password and Confirm Password visibility toggle buttons SHALL maintain consistent vertically centered positioning (`top-1/2 -translate-y-1/2 right-3`).
    - When navigated via keyboard (Tab), the focus indicator on password visibility toggle buttons SHALL render as a bounded, compact focus ring (`rounded-md focus-visible:ring-2 focus-visible:ring-brand-500`) that does not stretch across the container height or clip outside the input's rounded container.
 
 #### Scenario: User visits login page on desktop
-- **WHEN** user navigates to `/login` on desktop
-- **THEN** the authentication card is vertically and horizontally centered with clean glassmorphic elevation
-- **AND** the submit button and inputs fit comfortably within the viewport without requiring full-page scrolling.
+- **WHEN** user navigates to `/login` on desktop (`1280×800` or `1920×1080`)
+- **THEN** the single authentication card (`max-w-[420px]`) is vertically and horizontally centered on the clean semantic canvas
+- **AND** all controls fit comfortably within the viewport without requiring scrolling.
 
 #### Scenario: User switches between login and registration modes
-- **WHEN** user clicks the "Register" or "Login" tab on `/login`
-- **THEN** the form inputs transition smoothly without sudden height jumping or layout stutter
+- **WHEN** user clicks the `"Sign up"` or `"Sign in"` link at the bottom of `/login`
+- **THEN** the form inputs transition smoothly between login and registration fields without horizontal overflow or layout blowout
 - **AND** existing valid email input is preserved across modes.
+
+#### Scenario: User visits login page in Light or Dark mode
+- **WHEN** user toggles between Light and Dark theme on `/login`
+- **THEN** the canvas, card surface, borders, inputs, divider, and floating preference controls adapt cleanly via semantic tokens with high contrast.
 
 #### Scenario: User tabs through password field to visibility toggle
 - **WHEN** user focuses the password input on `/login` and presses the Tab key to navigate to the visibility toggle button
@@ -400,205 +404,91 @@ The authentication surface at `/login` SHALL provide a responsive, viewport-boun
 - **THEN** the password input switches between masked (`password`) and plaintext (`text`) modes
 - **AND** the `:aria-label` updates dynamically to reflect the current state (`Show password` or `Hide password`).
 
-### Requirement: Dev-Learning Studio Authentication Surface & Shell Isolation
-The platform SHALL provide a dedicated, full-screen **Studio Auth Cockpit** conforming to the Dev-Learning Studio visual language, completely isolated from internal application navigation chrome.
-
-1. **Application Shell Isolation & Full-Screen Frame**:
-   - The global layout shell (`app.vue`) SHALL detect authentication routes across all guest authentication paths (`/login`, `/register`, `/forgot-password`, `/reset-password`, with optional trailing slashes).
-   - The template in `app.vue` SHALL isolate the authentication route outlet into an independent conditional branch (`<template v-if="isAuthPage">`) that mounts directly into the viewport root without wrapping containers.
-   - The standard application shell (including `<AppHeader>`, `<AppCommandPalette>`, `<AppSidebar>`, and `<main class="flex-1 overflow-y-auto">`) SHALL reside in a mutually exclusive branch (`<template v-else>`).
-   - When navigating to any guest authentication route (`isAuthPage = true`), the entire application shell DOM hierarchy (including `<main>` and any leftover server-rendered page nodes) SHALL be completely unmounted from the DOM tree, guaranteeing that outgoing route components are cleanly destroyed and eliminating visual page stacking.
-   - The global notification container (`<AppToastContainer />`) SHALL remain mounted at the root level so that system toasts remain functional across both authentication and application routes.
-   - The route outlet `<NuxtPage />` in `app.vue` SHALL enforce explicit full-path route keying (`:page-key="route => route.fullPath"`), and the application SHALL disable Vue page and layout transitions (`pageTransition: false`, `layoutTransition: false` in `nuxt.config.ts`), guaranteeing that outgoing route components are cleanly and atomically destroyed before incoming route components are mounted.
-   - The authentication surface SHALL occupy the entire viewport (`min-h-screen w-screen overflow-hidden`) with the dark obsidian background canvas (`bg-slate-50 dark:bg-canvas`), without vertical scroll bleeding or residual DOM elements from previous routes.
-   - The page frame SHALL feature:
-     - **Top System Telemetry Bar**: System identity badge (`TECHDAILY::IDE v2.5.0-sys`), live ping latency status indicator (`● PING 18ms`), single-locale language selector (`EN | VI`), and theme toggle button (`ThemeToggle.vue`).
-     - **Ambient Status Sub-Header**: Live operational status ticker (`● ALL SERVICES OPERATIONAL  LATENCY 14MS`) and the platform invariant (`⚡ SYSTEM INVARIANT: DAILY DELIBERATE PRACTICE`).
-     - **Bottom Compliance Telemetry Bar**: Security framework and node compliance indicators (`TECHDAILY COCKPIT ENGINE // COMPLIANT WITH SOC2 TYPE II & RFC-7519 JWT`, `DISTRIBUTED COCKPIT // SECURE_AUTH_NODE`, `TLS 1.3 AES-256-GCM`).
-2. **Left Column (Curriculum & Telemetry Showcase Stage)**:
-   - On desktop viewports ($\ge 1024\text{px}$), the left stage SHALL display:
-     - Track header badge: `STAFF+ TRACK v2.4-DRILL`.
-     - Platform headline and localized engineering mission statement.
-     - Live learning telemetry: `SESSION INTERVAL TARGET 99.4% HIT` progress gauge and `SM-2 SPACED DECAY 24.8 Hrs` indicator.
-     - Interactive code showcase card (`CONSENSUS_PROMISE.TS`) rendering syntax-highlighted monospace promise code (`await quorum.commit(...)`) with lock status.
-
-3. **Right Column (Interactive Cockpit Auth Card)**:
-   - Houses the `.glass-panel` container (`dark:bg-canvas-elevated`, `dark:border-white/[0.08]`, `rounded-3xl`, `shadow-2xl`) containing mode switching tabs, input forms, and actions.
-   - **Strict Single-Language i18n Standard**: All UI text, tabs, labels, badges, and action buttons SHALL render exclusively in the active locale (`en` or `vi`) via `@nuxtjs/i18n`. Bilingual slash concatenation (e.g. `Đăng nhập / Sign In` or `DEV HANDLE / WORK EMAIL`) is strictly prohibited.
-   - **Mode Switcher Tabs**: Segmented control switching between `login`, `register`, and `forgot-password` with zero layout shift.
-   - **OAuth Providers**: GitHub and Google sign-in buttons with monospace keyboard shortcut badges (`G`, `⌘L`).
-   - **Form Fields**: Monospace telemetry labels (`DEV HANDLE / WORK EMAIL`, `SECRET TOKEN / KEY`), clear localized placeholders, password visibility eye toggle, and inline "Forgot password?" trigger.
-   - **Session Persistence**: Remember session checkbox (`30 days`).
-   - **Primary Action Button**: Localized Iris Violet submit button (`bg-brand-600 hover:bg-brand-500 text-white font-semibold`) with `↵ RETURN` shortcut badge and loading spinner.
-   - **Card Footer**: Terms and Privacy navigation links.
-
-4. **Multi-Mode Authentication State Machine**:
-   - In `login` mode, presents Email, Password, Forgot Password trigger, Remember Session checkbox, Submit button, and OAuth options.
-   - In `register` mode, presents a 2-column input grid (`grid sm:grid-cols-2 gap-3.5`) for Full Name, Email, Password, and Confirm Password, reducing vertical elongation by over 40%.
-   - In `forgot-password` mode, presents Email input, Reset button, and a Back to Login navigation trigger.
-   - Transitions between modes SHALL execute smoothly without vertical jumping or scrollbar popping.
-
-5. **Divider Layout Stability**:
-   - The third-party OAuth divider SHALL use an absolute centering architecture (`absolute inset-0 flex items-center` with a relative centered text pill), eliminating flexbox dimension blowout and guaranteeing centered text alignment across all viewports.
-
-#### Scenario: Guest user arrives at login on desktop monitor
-- **WHEN** an unauthenticated user navigates to `/login` on a 1920x1080 display
-- **THEN** the internal navigation sidebar (`AppSidebar`) and global header (`AppHeader`) are hidden
-- **AND** the authentication surface displays the 2-column Studio Cockpit layout with top/bottom telemetry frames, curriculum branding on the left, and the interactive auth card on the right
-- **AND** the entire authentication card fits cleanly within the viewport without requiring page scrolling.
-
-#### Scenario: User switches to Register mode on desktop
-- **WHEN** the user clicks the "Register" tab on a desktop viewport
-- **THEN** the form expands into a 2-column grid displaying Name and Email on row 1, and Password and Confirm Password on row 2
-- **AND** the card width remains stable (`max-w-4xl` to `max-w-5xl`) with zero layout shift or width blowout.
-
-#### Scenario: Mobile viewport responsiveness
-- **WHEN** the user views `/login` on a mobile screen (390px width)
-- **THEN** the layout stacks vertically with a compact brand header
-- **AND** all input fields span 100% width with touch targets of at least 44px.
-
-#### Scenario: Guest switches to forgot password mode
-- **WHEN** the user clicks "Forgot password?" on `/login`
-- **THEN** the card transitions to the forgot-password form displaying an email input and "Send Reset Link" button
-- **AND** a "Back to Sign In" button allows returning to the login form without reloading the page.
-
-#### Scenario: Strict single-language display without bilingual slash text
-- **WHEN** user views `/login` with active locale set to Vietnamese (`vi`)
-- **THEN** all tabs, labels, placeholders, and buttons display solely Vietnamese text (e.g. `Đăng nhập`, `Đăng ký`, `Email công việc`, `Mật khẩu`, `Vào Cockpit Luyện Tập`)
-- **AND** zero dual-language slash strings (such as `Đăng nhập / Sign In`) are rendered
-- **WHEN** user switches the locale to English (`en`)
-- **THEN** all elements update immediately to English (e.g. `Sign In`, `Register`, `Dev Handle / Work Email`, `Secret Token / Key`, `Enter Practice Cockpit`).
-
-#### Scenario: Full-screen Studio Cockpit telemetry and code showcase rendering
-- **WHEN** user loads `/login` on a desktop viewport
-- **THEN** the top system bar displays `TECHDAILY::IDE` and ping latency
-- **AND** the left stage renders the `CONSENSUS_PROMISE.TS` code block with monospace syntax highlighting and SM-2 spaced decay metrics
-- **AND** the bottom frame displays security compliance notices (`SOC2 TYPE II & RFC-7519 JWT`).
+### Requirement: Minimalist Authentication Surface and Shell Isolation
+The platform SHALL isolate guest auth routes (`/login`, `/register`, `/forgot-password`, `/reset-password`) from `<AppHeader>`, `<AppSidebar>`, `<AppCommandPalette>`, and `<main>`, keeping `<AppToastContainer />` mounted, `<NuxtPage />` keyed on `route.fullPath` without transitions, and rendering `/login` on a semantic canvas with floating top-right locale/theme controls.
 
 #### Scenario: Unauthenticated redirect to login completely replaces previous page view
-- **GIVEN** the user is viewing the Dashboard at `/` when session expiration occurs
+- **GIVEN** the user is viewing a protected route when session expiration occurs
 - **WHEN** the client initiates navigation to `/login?redirect=/`
-- **THEN** the Dashboard component (`index.vue`) is cleanly unmounted from the DOM
-- **AND** the Login component (`login.vue`) mounts as the sole child of the application container
-- **AND** zero Dashboard widgets (streak card, knowledge constellation, reading slice) remain visible or stacked above the login surface.
+- **THEN** the outgoing page component, `<AppHeader>`, `<AppSidebar>`, and `<main>` are unmounted from the DOM
+- **AND** the minimalist centered login surface mounts as the sole root view with floating EN/VI and theme controls in the top-right corner.
 
 #### Scenario: Client redirect to login cleanly unmounts application shell DOM
 - **WHEN** a user or client middleware navigates from a protected route to `/login`
-- **THEN** `isAuthPage` transitions to `true`
-- **AND** the entire application shell branch including `<AppHeader>`, `<AppSidebar>`, and `<main class="flex-1 overflow-y-auto">` is completely unmounted from the DOM
-- **AND** the authentication page mounts into an isolated root container without residual or stacked elements from the previous route.
+- **THEN** `isAuthPage` transitions to `true` and the entire application shell branch is unmounted from the DOM.
 
----
+#### Scenario: Strict single-language display without bilingual slash text
+- **WHEN** user views `/login` with active locale set to Vietnamese (`vi`) or English (`en`)
+- **THEN** all labels, placeholders, links, and buttons render exclusively in the active locale via `@nuxtjs/i18n` with no bilingual slash concatenation.
 
-### Requirement: Studio Cockpit Account Recovery & 3-Tab Segmented Mode Switcher
-The interactive authentication cockpit card SHALL provide a unified 3-tab segmented control supporting direct switching between Sign In, Register, and Account Recovery (`forgot-password` mode).
+#### Scenario: Mobile viewport responsiveness
+- **WHEN** the user views `/login` on a mobile screen (`390×844`)
+- **THEN** the card spans full available width with clean horizontal padding (`px-4`), all inputs and buttons enforce at least 44px touch height, and zero horizontal overflow occurs.
 
-1. **Segmented Mode Switcher Architecture**:
-   - The top tab strip SHALL display three segmented options: `Sign In` (`auth.sign_in_tab`), `Register` (`auth.register_tab`), and a compact recovery action tab with a key/lock-reset icon (`auth.recovery_tab_title` with `KeyRound` / `RotateCcw` icon).
-   - Clicking the recovery tab SHALL activate `authMode = 'forgot-password'` with zero layout shift or vertical jumping.
-   - The active tab state SHALL be highlighted with high-contrast studio styling (`bg-slate-200 dark:bg-canvas-subtle text-brand-600 dark:text-brand-400 font-bold`).
+### Requirement: Minimalist Link-Based Auth Mode Navigation
+The `/login` surface SHALL switch between `login`, `register`, and `forgot-password` modes without a tab bar or segmented mode switcher. The default view SHALL present Sign In directly, exposing `"Forgot password?"` beside the password label and mode-switch links (`"Sign up"` / `"Sign in"`) at the bottom of the card while preserving entered email values across transitions.
 
-2. **Dedicated Account Recovery Surface**:
-   - In `forgot-password` mode, the card SHALL display a dedicated recovery header: "Recover Cockpit Access" (`auth.recover_cockpit_title`) and helper note explaining that a magic link valid for 15 minutes will be dispatched (`auth.recover_cockpit_subtitle`).
-   - The form SHALL provide a single monospace-labeled email input field (`ACCOUNT REGISTRATION EMAIL` / `auth.account_email_label`) with a leading mail icon and HTML5 email validation.
-   - The card SHALL present a contextual advisory notice with an informational icon informing engineers that accounts configured with GitHub OAuth or Hardware Security Keys can authenticate directly without resetting passwords (`auth.oauth_bypass_notice`).
-   - The primary action button SHALL display "Send Recovery Magic Link" (`auth.send_recovery_link_btn`) with a send icon and keyboard return hint (`↵ RETURN`).
-   - A dedicated secondary navigation action "Back to Sign In" (`auth.back_to_signin_btn`) SHALL restore the `authMode = 'login'` state.
+#### Scenario: User switches from sign-in to register via bottom link
+- **WHEN** an unauthenticated visitor clicks the `"Sign up"` link at the bottom of the card
+- **THEN** the form switches to registration mode displaying Full Name, Email, Password, and Confirm Password inputs
+- **AND** any email address already entered is preserved.
 
-3. **Cockpit Footer & Security Attestation**:
-   - The card footer SHALL display an attestation badge: `ZERO-KNOWLEDGE AUTH` (`auth.zero_knowledge_badge`) with an emerald security lock icon alongside standard Terms and Privacy policy navigation links.
-   - All text content SHALL be 100% localized through single-language translation keys in `en.json` and `vi.json` without bilingual slash combinations.
+#### Scenario: User opens password reset from login form
+- **WHEN** an unauthenticated visitor clicks `"Forgot password?"` beside the Password label
+- **THEN** the form switches to forgot-password mode displaying the email input and a `"Back to sign in"` action
+- **AND** no segmented tab bar is rendered.
 
-#### Scenario: User clicks recovery tab in segmented header
-- **WHEN** user clicks the recovery tab in the top segmented switcher
-- **THEN** `authMode` transitions to `forgot-password`
-- **AND** the card smoothly reveals the Account Recovery form without layout blowout.
+### Requirement: Functional-Only Iconography and Natural Input Typography
+The `/login` card SHALL render only functional icons (Google brand mark, password visibility toggle, error alert indicator, and back-navigation arrow). Decorative leading icons inside text inputs, submit-button icons, keyboard return badges (`↵ RETURN`), and security attestation badges SHALL be omitted. Labels and standard inputs SHALL use sans-serif typography, reserving monospace strictly for the 6-digit OTP input.
 
-#### Scenario: User submits email for password recovery
-- **WHEN** user enters a valid email address and clicks "Send Recovery Magic Link"
-- **THEN** the system simulates/invokes the password recovery dispatch and notifies the user with a localized success toast.
+#### Scenario: Visitor inspects login form controls
+- **WHEN** a visitor loads `/login` in either English or Vietnamese
+- **THEN** Email and Password inputs contain no leading decorative icons and render in sans-serif typography
+- **AND** the primary submit button displays concise text only without an arrow icon or `↵ RETURN` badge
+- **AND** the password visibility toggle renders as a centered compact button with a bounded keyboard focus ring.
 
-#### Scenario: User returns to Sign In from recovery view
-- **WHEN** user clicks "Back to Sign In" or the "Sign In" tab
-- **THEN** `authMode` reverts to `login` and preserves any entered email address.
+#### Scenario: Visitor enters a 6-digit OTP code
+- **WHEN** the user enters the OTP verification sub-step for registration or password reset
+- **THEN** a single centered 6-digit numeric input renders in monospace with `inputmode="numeric"` and `autocomplete="one-time-code"`.
 
----
+### Requirement: Accurate Copy and Plain-Text Legal Notice
+All `/login` UI copy in `en` and `vi` SHALL match the implemented authentication capabilities: Google OAuth and 6-digit email OTP codes valid for 10 minutes. References to GitHub OAuth, FIDO2 hardware keys, 15-minute Magic Links, or developer-only credential labels SHALL be removed. The Terms & Privacy Policy line beneath the card SHALL render as balanced plain text without dead `href="#"` links until real legal pages exist.
 
-### Requirement: Studio Auth Cockpit Canvas & Ambient Ambiance
-The Studio Auth canvas at `/login` SHALL render an immersive developer cockpit atmosphere utilizing multi-layered ambient elements that eliminate empty black screen voids on wide viewports.
+#### Scenario: Visitor opens forgot-password mode
+- **WHEN** a visitor views the forgot-password form in English or Vietnamese
+- **THEN** the copy accurately states that a 6-digit reset code valid for 10 minutes will be sent if the email is registered
+- **AND** no GitHub OAuth, FIDO2, or Magic Link advisory box is displayed.
 
-1. **Ambient Background Layers**:
-   - The canvas SHALL display an engineering dot-matrix background pattern (`rgba(255, 255, 255, 0.07)`).
-   - The canvas SHALL project a deep iris violet radial ambient glow behind the central content stage.
-   - Subtle hairline guide lines SHALL delineate the upper and lower boundaries of the view.
-
-2. **Responsive Split Canvas**:
-   - On desktop viewports ($\ge 1024\text{px}$), the canvas SHALL display a balanced 12-column grid (`lg:grid-cols-12`) featuring the telemetry/learning stage on the left (`lg:col-span-6`) and the elevated auth cockpit card on the right (`lg:col-span-6`).
-   - On mobile/tablet viewports ($< 1024\text{px}$), the canvas SHALL stack gracefully into a single-column layout without clipping or horizontal overflow.
-
-#### Scenario: Visitor loads login page on widescreen display
-- **WHEN** user navigates to `/login` on a 1920x1080 display
-- **THEN** the view renders with the engineering dot-matrix grid and iris ambient glow
-- **AND** the content is presented in a balanced two-column layout without unstyled black empty space.
-
----
-
-### Requirement: Clean Studio Header & Language Controls
-The top navigation header on the Studio Auth canvas SHALL provide a clean, distraction-free branding bar with language and theme switches.
-
-1. **Brand Identity**:
-   - The header SHALL display the TechDaily brand mark and title linking to `/login`.
-
-2. **User Preferences**:
-   - The right side of the header SHALL provide language selection (EN / VI) and color mode (Dark / Light) toggles.
-
-#### Scenario: Visitor inspects header
-- **WHEN** user loads `/login`
-- **THEN** the top header displays the TechDaily brand emblem and title alongside language and theme toggle buttons.
-
----
-
-### Requirement: Left Telemetry Stage with Metrics & Code Simulation
-The left column of the Studio Auth canvas SHALL showcase TechDaily's technical reading curriculum and spaced repetition practice model through live telemetry gauges and simulated code execution.
-
-1. **Platform Identifiers**:
-   - The stage SHALL display the `● TECHDAILY | SM-2 ACTIVE RECALL` pill badge and `v2.4-SYS` version tag.
-   - The headline SHALL state `Daily Technical Reading & Spaced Learning` with supporting curriculum description.
-
-2. **Progress Metrics Card**:
-   - The metrics card SHALL display `DAILY READING GOAL` with `94% COMPLETED` alongside a green gradient progress bar.
-   - The card SHALL display `SM-2 SPACED REPETITION` with `ACTIVE RECALL` alongside an iris purple gradient progress bar.
-
-3. **Code Simulation Window**:
-   - The code block SHALL feature an editor title bar with three macOS-style window controls, title `>_ TECHDAILY_PRACTICE.TS`, and a lock emblem.
-   - The code view SHALL render the syntax-highlighted `techDaily.getDailySlice` practice invocation snippet.
-
-#### Scenario: Desktop visitor inspects learning preview
-- **WHEN** user views `/login` on desktop
-- **THEN** the left stage renders the progress gauges and the code window simulation.
-
----
+#### Scenario: Visitor reads legal notice beneath the card
+- **WHEN** a visitor views `/login` on Desktop or Mobile
+- **THEN** a single concise plain-text Terms & Privacy Policy notice appears beneath the card with no clickable `href="#"` placeholders.
 
 ### Requirement: Glitch-Free Full-Width Google Authentication Trigger
-The 1-click Google OAuth button SHALL render as an integrated, full-width element conforming to the card's visual system, eliminating native iframe hover visual artifacts and logo bounding box overflow.
+The 1-click Google OAuth button SHALL render as an integrated, full-width element above the `"Or"` divider in both `login` and `register` modes whenever `googleClientId` is configured, eliminating iframe visual artifacts and logo bounding-box overflow.
 
-1. **Hover State Stability & Clean Geometry**:
-   - The Google Sign-In button SHALL span 100% width of the card's inner content area (`w-full`).
-   - The Google logo SHALL render with clean SVG geometry without any protruding white background corners ("dư 1 chút ở trên và dưới") when hovered or focused.
-   - The button SHALL display localized copy (`Đăng nhập với Google` in VI, `Sign in with Google` in EN).
-
+1. **Visibility & Hover Stability**:
+   - The Google Sign-In button SHALL span 100% width of the card's inner content area (`w-full h-11`) with clean SVG geometry and smooth hover transitions.
+   - When `config.public.googleClientId` is empty or unconfigured, the Google Sign-In button and its `"Or"` divider SHALL NOT render.
+   - The button SHALL display localized copy (`"Tiếp tục với Google"` in VI, `"Continue with Google"` in EN).
 2. **Authentication Flow Continuity**:
-   - Clicking the Google button SHALL trigger Google Identity Services (GSI) or initiate the Google OAuth sign-in flow.
-   - In environments where Google Client ID is configured, credential responses SHALL be transmitted to `/api/v1/auth/google`.
+   - Clicking the Google button SHALL trigger the Google OAuth2 token client account selection popup (`select_account`) or fallback One Tap prompt and submit credentials to `/api/v1/auth/google`.
 
 #### Scenario: User hovers over Google Sign-In button
 - **WHEN** user hovers over the Google Sign-In button
 - **THEN** the background transitions smoothly to a hover shade
 - **AND** the Google logo remains cleanly bounded with zero white box clipping or corner overflow.
 
+#### Scenario: User views Google button in both login and register modes
+- **WHEN** `googleClientId` is configured and the user views `/login` in either `login` or `register` mode
+- **THEN** the full-width Google Sign-In button appears above the `"Or"` divider with clean SVG boundaries.
+
+#### Scenario: Google button is hidden when Client ID is unconfigured
+- **WHEN** `googleClientId` is empty or unset
+- **THEN** neither the Google Sign-In button nor the `"Or"` divider renders on `/login`.
+
 #### Scenario: User clicks Google Sign-In button
-- **WHEN** user clicks the Google Sign-In button
-- **THEN** the system triggers Google Identity Services or opens the Google account selection prompt.
+- **WHEN** an unauthenticated visitor clicks the Google Sign-In button on `/login`
+- **THEN** the system triggers Google's OAuth2 account selection popup directly without iframe clipping.
 
 ---
 
