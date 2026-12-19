@@ -31,14 +31,11 @@ public class GetReviewDeckHandler : IUseCase<GetReviewDeckRequest, GetReviewDeck
     {
         var today = request.TargetDate ?? DateOnly.FromDateTime(DateTime.UtcNow);
 
-        var rawCards = await _dbContext.SpacedRepetitionCards
+        var dueCards = await _dbContext.SpacedRepetitionCards
             .AsNoTracking()
-            .WithReviewSources()
             .Where(c => c.UserId == request.UserId && !c.IsDeleted && c.NextReviewDate <= today)
             .OrderBy(c => c.NextReviewDate)
-            .ToListAsync(cancellationToken);
-
-        var dueCards = rawCards.Select(ReviewCardDto.FromEntity).ToList();
+            .ToProjectedReviewCardDtosAsync(cancellationToken);
 
         return new GetReviewDeckResponse
         {

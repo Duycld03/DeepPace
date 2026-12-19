@@ -81,11 +81,17 @@ public class GetReviewCardsHandler : IUseCase<GetReviewCardsRequest, GetReviewCa
         var activeCardsQuery = _dbContext.SpacedRepetitionCards
             .Where(c => c.UserId == request.UserId && !c.IsDeleted);
 
-        // Compute deck statistics across all active cards for user
-        var totalCards = await activeCardsQuery.CountAsync(cancellationToken);
-        var learningCount = await activeCardsQuery.CountAsync(c => c.Status == CardStatus.Learning, cancellationToken);
-        var reviewingCount = await activeCardsQuery.CountAsync(c => c.Status == CardStatus.Reviewing, cancellationToken);
-        var masteredCount = await activeCardsQuery.CountAsync(c => c.Status == CardStatus.Mastered, cancellationToken);
+        // Compute deck statistics in a single grouped query (instead of 4 separate COUNT round-trips)
+        var statusCounts = await activeCardsQuery
+            .AsNoTracking()
+            .GroupBy(c => c.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var learningCount = statusCounts.FirstOrDefault(x => x.Status == CardStatus.Learning)?.Count ?? 0;
+        var reviewingCount = statusCounts.FirstOrDefault(x => x.Status == CardStatus.Reviewing)?.Count ?? 0;
+        var masteredCount = statusCounts.FirstOrDefault(x => x.Status == CardStatus.Mastered)?.Count ?? 0;
+        var totalCards = statusCounts.Sum(x => x.Count);
 
         var statistics = new DeckStatisticsDto(totalCards, learningCount, reviewingCount, masteredCount);
 
@@ -116,15 +122,12 @@ public class GetReviewCardsHandler : IUseCase<GetReviewCardsRequest, GetReviewCa
         var page = request.Page > 0 ? request.Page : 1;
         var pageSize = request.PageSize > 0 ? request.PageSize : 20;
 
-        var rawCards = await query
-            .WithReviewSources()
+        var cards = await query
             .OrderBy(c => c.NextReviewDate)
             .ThenByDescending(c => c.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(cancellationToken);
-
-        var cards = rawCards.Select(ReviewCardDto.FromEntity).ToList();
+            .ToProjectedReviewCardDtosAsync(cancellationToken);
 
         return new GetReviewCardsResponse(cards, filteredCount, page, pageSize, statistics);
     }

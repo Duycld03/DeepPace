@@ -32,11 +32,23 @@ public class GetQuizStatsHandler : IUseCase<GetQuizStatsRequest, GetQuizStatsRes
             return new Error("Error.Validation", errors);
         }
 
+        // Narrow projection avoids loading full quiz prompts, options JSON, and explanation markdown.
         var progresses = await _dbContext.UserQuizProgresses
             .AsNoTracking()
-            .Include(p => p.Question)
-            .ThenInclude(q => q.Category)
             .Where(p => p.UserId == request.UserId && !p.Question.IsDeleted)
+            .Select(p => new
+            {
+                p.IsMastered,
+                p.CorrectCount,
+                p.IncorrectCount,
+                Question = new
+                {
+                    p.Question.Level,
+                    p.Question.Topic,
+                    p.Question.CategoryId,
+                    p.Question.Category
+                }
+            })
             .ToListAsync(cancellationToken);
 
         var totalAnswered = progresses.Count;
